@@ -1,329 +1,1381 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Финансовые калькуляторы для жизни</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
-body{background-color:#dbeafe;color:#111;padding:20px 15px;min-height:100vh;position:relative}
-.income-widget{position:fixed;top:15px;right:15px;background:#fff;border:3px solid #000;border-radius:16px;padding:12px 15px;box-shadow:0 5px 0 #000;z-index:100;max-width:280px;max-height:90vh;overflow-y:auto}
-.income-widget-title{font-size:13px;font-weight:bold;margin-bottom:8px}
-.pf-field{margin-bottom:8px}
-.pf-field label{display:block;font-size:11px;font-weight:bold;color:#333;margin-bottom:3px}
-.pf-field input{width:100%;padding:6px 10px;border:2px solid #000;border-radius:8px;font-size:13px;outline:none}
-.income-widget-status{font-size:11px;margin-top:6px;font-weight:bold;color:#16a34a}
-.profile-avatar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.avatar-preview{width:44px;height:44px;border-radius:50%;background:#eff6ff;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;overflow:hidden;flex-shrink:0}
-.avatar-preview img{width:100%;height:100%;object-fit:cover}
-.file-label{padding:5px 10px;background:#3b82f6;color:#fff;border:2px solid #000;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000}
-.link-btn{background:#ef4444;color:#fff;border:2px solid #000;border-radius:8px;width:26px;height:26px;font-weight:bold;cursor:pointer;font-size:12px;box-shadow:0 2px 0 #000}
-.save-profile-btn{width:100%;margin-top:8px;padding:10px;background:#22c55e;color:#fff;border:2.5px solid #000;border-radius:10px;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #000}
-.container{max-width:960px;margin:65px auto 20px auto;background:#f8fafc;border:4px solid #000;border-radius:28px;padding:30px 25px;box-shadow:0 10px 0 #000}
-h1{text-align:center;font-size:24px;margin-bottom:6px;text-transform:uppercase}
-.subtitle{text-align:center;color:#555;font-size:14px;margin-bottom:20px}
-.main-tabs{display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-.tab-btn{background:#fff;border:3px solid #000;border-radius:14px;padding:10px 18px;font-size:14px;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #000}
-.tab-btn.active{background:#bfdbfe;transform:translateY(2px);box-shadow:0 1px 0 #000}
-.tab-content{display:none}.tab-content.active{display:block}
-.search-wrapper{max-width:550px;margin:0 auto 20px auto}
-.search-input{width:100%;padding:12px 18px;font-size:15px;border:3px solid #000;border-radius:14px;background:#fff;box-shadow:0 4px 0 #000;outline:none}
-.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:25px}
-.cat-btn{background:#fff;border:2.5px solid #000;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #000}
-.cat-btn.active{background:#bfdbfe;transform:translateY(2px);box-shadow:0 1px 0 #000}
-.cards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-@media(max-width:820px){.cards-grid{grid-template-columns:repeat(2,1fr)}.income-widget{position:static;max-width:100%;margin-bottom:15px}.container{margin-top:10px}}
-@media(max-width:480px){.cards-grid{grid-template-columns:1fr}}
-.topic-card{background:#bfdbfe;border:3px solid #000;border-radius:16px;padding:18px 12px;text-align:center;font-weight:bold;font-size:14px;color:#1e293b;cursor:pointer;box-shadow:0 5px 0 #000;display:flex;align-items:center;justify-content:center;min-height:75px;position:relative}
-.topic-card:hover{background:#93c5fd}
-.topic-card:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
-.badge-ready{position:absolute;top:-8px;right:-6px;background:#22c55e;color:#fff;font-size:10px;padding:2px 6px;border:2px solid #000;border-radius:8px}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;align-items:center;justify-content:center;padding:15px}
-.modal-overlay.open{display:flex}
-.modal-window{background:#fff;border:4px solid #000;border-radius:22px;max-width:500px;width:100%;padding:25px;box-shadow:0 10px 0 #000;position:relative;max-height:90vh;overflow-y:auto}
-.modal-close{position:absolute;top:15px;right:15px;background:#ef4444;color:#fff;border:2.5px solid #000;border-radius:8px;width:32px;height:32px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000}
-.modal-title{font-size:20px;margin-bottom:8px;padding-right:35px}
-.modal-desc{font-size:13px;color:#555;margin-bottom:18px}
-.form-group{margin-bottom:12px}
-.form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:5px}
-.form-group input{width:100%;padding:10px 12px;border:2.5px solid #000;border-radius:10px;font-size:15px;outline:none}
-.calc-result{margin-top:16px;padding:14px;background:#eff6ff;border:2.5px dashed #000;border-radius:12px;font-size:14px;line-height:1.45}
-.books-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-@media(max-width:720px){.books-grid{grid-template-columns:1fr}}
-.book-card{background:#fff;border:3px solid #000;border-radius:16px;padding:16px;box-shadow:0 5px 0 #000;display:flex;gap:14px;align-items:flex-start}
-.book-cover{width:70px;height:100px;flex-shrink:0;border:2px solid #000;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;color:#fff;box-shadow:2px 2px 0 #000}
-.book-info{flex:1}
-.book-title{font-size:15px;font-weight:bold;margin-bottom:4px}
-.book-author{font-size:12px;color:#555;margin-bottom:8px}
-.book-desc{font-size:12px;color:#333;line-height:1.4;margin-bottom:10px}
-.read-btn{background:#3b82f6;color:#fff;border:2px solid #000;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000}
-.reader-overlay{display:none;position:fixed;inset:0;background:#1e293b;z-index:400;overflow-y:auto;padding:20px}
-.reader-overlay.open{display:block}
-.reader-window{max-width:760px;margin:0 auto;background:#fdf6e3;border:3px solid #000;border-radius:16px;padding:30px 25px;box-shadow:0 8px 0 #000;color:#2b2b2b}
-.reader-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:2px dashed #c9b98a;position:sticky;top:0;background:#fdf6e3;z-index:2}
-.reader-toolbar select,.reader-toolbar input[type="number"]{padding:7px 9px;border:2px solid #000;border-radius:8px;font-size:13px;background:#fff;outline:none}
-.reader-toolbar button{padding:7px 12px;border:2px solid #000;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000}
-.close-reader{background:#ef4444;color:#fff}
-.reader-title{font-size:24px;margin-bottom:6px}
-.reader-author{font-size:13px;color:#666;margin-bottom:14px}
-.reader-disclaimer{background:#fff3cd;border:2px solid #e0a800;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:20px;line-height:1.4}
-.reader-text p{margin-bottom:14px;line-height:1.7;font-size:16px}
-.reader-text p mark{background:#ffe066;color:inherit;padding:0 2px;border-radius:3px}
-.reader-search{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.reader-search input{flex:1;min-width:160px;padding:7px 9px;border:2px solid #000;border-radius:8px;outline:none}
-.search-count{font-size:12px;color:#555;align-self:center}
-@media(max-width:600px){.reader-window{padding:20px 15px}.reader-title{font-size:20px}.reader-text p{font-size:15px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовые калькуляторы для жизни</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #dbeafe;
+            color: #111;
+            padding: 20px 15px;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* ===== ПРОФИЛЬ ===== */
+        .income-widget {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: #fff;
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 12px 15px;
+            box-shadow: 0 5px 0 #000;
+            z-index: 100;
+            max-width: 280px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transition: all 0.2s ease;
+        }
+        .income-widget-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .pf-field {
+            margin-bottom: 8px;
+        }
+        .pf-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        .pf-field input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 2px solid #000;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+        }
+        .income-widget-status {
+            font-size: 11px;
+            margin-top: 6px;
+            font-weight: bold;
+            color: #16a34a;
+        }
+        .profile-avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .avatar-preview {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #eff6ff;
+            border: 2px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .file-label {
+            padding: 5px 10px;
+            background: #3b82f6;
+            color: #fff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #000;
+        }
+        .link-btn {
+            background: #ef4444;
+            color: #fff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            width: 26px;
+            height: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+            box-shadow: 0 2px 0 #000;
+        }
+        .save-profile-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 10px;
+            background: #22c55e;
+            color: #fff;
+            border: 2.5px solid #000;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+        
+        /* Кнопка сворачивания — теперь видна ВСЕГДА */
+        .toggle-profile-btn {
+            display: block; 
+            background: #3b82f6;
+            color: #fff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #000;
+            margin-bottom: 10px;
+            width: 100%;
+            text-align: left;
+        }
+        .profile-content.collapsed {
+            display: none;
+        }
+
+
+        /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
+        .container {
+            max-width: 960px;
+            margin: 65px auto 20px auto;
+            background: #f8fafc;
+            border: 4px solid #000;
+            border-radius: 28px;
+            padding: 30px 25px;
+            box-shadow: 0 10px 0 #000;
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+        .subtitle {
+            text-align: center;
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .main-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #fff;
+            border: 3px solid #000;
+            border-radius: 14px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+        .tab-btn.active {
+            background: #bfdbfe;
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #000;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .search-wrapper {
+            max-width: 550px;
+            margin: 0 auto 20px auto;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 18px;
+            font-size: 15px;
+            border: 3px solid #000;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 4px 0 #000;
+            outline: none;
+        }
+        .categories {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        .cat-btn {
+            background: #fff;
+            border: 2.5px solid #000;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #000;
+        }
+        .cat-btn.active {
+            background: #bfdbfe;
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #000;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .topic-card {
+            background: #bfdbfe;
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 18px 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: #1e293b;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 75px;
+            position: relative;
+        }
+        .topic-card:hover {
+            background: #93c5fd;
+        }
+        .topic-card:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #000;
+        }
+        .badge-ready {
+            position: absolute;
+            top: -8px;
+            right: -6px;
+            background: #22c55e;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border: 2px solid #000;
+            border-radius: 8px;
+        }
+
+
+        /* ===== ПЕРЕКЛЮЧАТЕЛЬ ИПОТЕКИ ===== */
+        .switchable-card {
+            padding-right: 40px;
+        }
+        .switchable-card.mortgage-mode {
+            background: #fef08a !important;
+        }
+        .switchable-card.mortgage-mode .badge-ready {
+            background: #f59e0b;
+        }
+        .switch-btn {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            background: #fff;
+            border: 2px solid #000;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #000;
+            transition: all 0.1s;
+            z-index: 10;
+        }
+        .switch-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        .switchable-card.mortgage-mode .switch-btn {
+            transform: rotate(45deg);
+            background: #000;
+            color: #fff;
+        }
+
+
+        /* ===== МОДАЛЬНЫЕ ОКНА ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-window {
+            background: #fff;
+            border: 4px solid #000;
+            border-radius: 22px;
+            max-width: 500px;
+            width: 100%;
+            padding: 25px;
+            box-shadow: 0 10px 0 #000;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ef4444;
+            color: #fff;
+            border: 2.5px solid #000;
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #000;
+        }
+        .modal-title {
+            font-size: 20px;
+            margin-bottom: 8px;
+            padding-right: 35px;
+        }
+        .modal-desc {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 18px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2.5px solid #000;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+        }
+        .calc-result {
+            margin-top: 16px;
+            padding: 14px;
+            background: #eff6ff;
+            border: 2.5px dashed #000;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+
+        /* ===== КНИГИ ===== */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+        .book-card {
+            background: #fff;
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 5px 0 #000;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+        .book-cover {
+            width: 70px;
+            height: 100px;
+            flex-shrink: 0;
+            border: 2px solid #000;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 2px 2px 0 #000;
+        }
+        .book-info {
+            flex: 1;
+        }
+        .book-badge {
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 6px;
+            background: #e2e8f0;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .book-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .book-author {
+            font-size: 12px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .book-desc {
+            font-size: 12px;
+            color: #333;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .book-links {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .store-btn {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            text-decoration: none;
+            border: 2px solid #000;
+            box-shadow: 0 2px 0 #000;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .store-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        .store-btn.litres {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+        .store-btn.mybook {
+            background: #fce7f3;
+            color: #be185d;
+        }
+        .read-btn {
+            background: #3b82f6;
+            color: #fff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #000;
+        }
+
+
+        /* ===== РЕЖИМ ЧТЕНИЯ ===== */
+        .reader-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #1e293b;
+            z-index: 400;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .reader-overlay.open {
+            display: block;
+        }
+        .reader-window {
+            max-width: 760px;
+            margin: 0 auto;
+            background: #fdf6e3;
+            border: 3px solid #000;
+            border-radius: 16px;
+            padding: 30px 25px;
+            box-shadow: 0 8px 0 #000;
+            color: #2b2b2b;
+        }
+        .reader-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #c9b98a;
+            position: sticky;
+            top: 0;
+            background: #fdf6e3;
+            z-index: 2;
+        }
+        .reader-toolbar select,
+        .reader-toolbar input[type="number"] {
+            padding: 7px 9px;
+            border: 2px solid #000;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+            outline: none;
+        }
+        .reader-toolbar button {
+            padding: 7px 12px;
+            border: 2px solid #000;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #000;
+        }
+        .close-reader {
+            background: #ef4444;
+            color: #fff;
+        }
+        .reader-title {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        .reader-author {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 14px;
+        }
+        .reader-disclaimer {
+            background: #fff3cd;
+            border: 2px solid #e0a800;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .reader-text p {
+            margin-bottom: 14px;
+            line-height: 1.7;
+            font-size: 16px;
+        }
+        .reader-text p mark {
+            background: #ffe066;
+            color: inherit;
+            padding: 0 2px;
+            border-radius: 3px;
+        }
+        .reader-search {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .reader-search input {
+            flex: 1;
+            min-width: 160px;
+            padding: 7px 9px;
+            border: 2px solid #000;
+            border-radius: 8px;
+            outline: none;
+        }
+        .search-count {
+            font-size: 12px;
+            color: #555;
+            align-self: center;
+        }
+
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 820px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .income-widget {
+                position: static;
+                max-width: 100%;
+                margin-bottom: 15px;
+            }
+            .container {
+                margin-top: 10px;
+            }
+            /* Убрал display: block, так как кнопка теперь всегда видна */
+            .income-widget {
+                padding: 10px;
+            }
+            .income-widget.collapsed-widget {
+                max-width: 60px;
+                padding: 8px;
+                border-radius: 50%;
+            }
+            .income-widget.collapsed-widget .toggle-profile-btn {
+                margin-bottom: 0;
+                padding: 8px;
+                border-radius: 50%;
+                text-align: center;
+            }
+        }
+        @media (max-width: 480px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 720px) {
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .reader-window {
+                padding: 20px 15px;
+            }
+            .reader-title {
+                font-size: 20px;
+            }
+            .reader-text p {
+                font-size: 15px;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="income-widget">
-<div class="income-widget-title">👤 Профиль</div>
-<div class="profile-avatar-row">
-<div class="avatar-preview" id="avatarPreview"><span>Фото</span></div>
-<label class="file-label">Загрузить<input type="file" id="photoInput" accept="image/*" hidden></label>
-<button type="button" id="removePhoto" class="link-btn" style="display:none">✕</button>
-</div>
-<div class="pf-field"><label for="pfFio">ФИО</label><input type="text" id="pfFio" placeholder="Иванов Иван"></div>
-<div class="pf-field"><label for="userIncome">Доход в месяц, ₽</label><input type="number" id="userIncome" placeholder="50000"></div>
-<div class="pf-field"><label for="pfCity">Город</label><input type="text" id="pfCity" placeholder="Москва"></div>
-<div class="pf-field"><label for="pfGoal">Цель накоплений, ₽</label><input type="number" id="pfGoal" placeholder="500000"></div>
-<div class="pf-field"><label for="pfMonths">Срок цели, мес.</label><input type="number" id="pfMonths" placeholder="12"></div>
-<div class="pf-field"><label for="pfSaved">Уже накоплено, ₽</label><input type="number" id="pfSaved" placeholder="0"></div>
-<button id="saveProfileBtn" class="save-profile-btn" onclick="saveIncome()">💾 Сохранить данные</button>
-<div class="income-widget-status" id="incomeStatus">Данные не сохранены</div>
-</div>
-<div class="container">
-<h1>Финансовые калькуляторы для жизни</h1>
-<p class="subtitle">50 калькуляторов и полезные материалы</p>
-<div class="main-tabs">
-<button class="tab-btn active" onclick="switchTab('calc',this)">🧮 Калькуляторы</button>
-<button class="tab-btn" onclick="switchTab('books',this)">📚 Полезные материалы</button>
-</div>
-<div id="tab-calc" class="tab-content active">
-<div class="search-wrapper"><input type="text" class="search-input" id="searchInput" placeholder="🔍 Найти калькулятор..." oninput="filterCards()"></div>
-<div class="categories">
-<button class="cat-btn active" onclick="setCategory('all',this)">Все (50)</button>
-<button class="cat-btn" onclick="setCategory('home',this)">🏠 Дом и Быт</button>
-<button class="cat-btn" onclick="setCategory('transport',this)">🚗 Транспорт</button>
-<button class="cat-btn" onclick="setCategory('tech',this)">💻 Техника</button>
-<button class="cat-btn" onclick="setCategory('food',this)">🛒 Еда и Покупки</button>
-<button class="cat-btn" onclick="setCategory('finance',this)">💰 Финансы</button>
-</div>
-<div class="cards-grid" id="cardsGrid"></div>
-</div>
-<div id="tab-books" class="tab-content">
-<div class="books-grid" id="booksGrid"></div>
-</div>
-</div>
-<div class="modal-overlay" id="calcModal" onclick="closeModalOutside(event)">
-<div class="modal-window">
-<button class="modal-close" onclick="closeModal()">✕</button>
-<h2 class="modal-title" id="modalTitle"></h2>
-<p class="modal-desc" id="modalDesc"></p>
-<div id="modalBody"></div>
-</div>
-</div>
-<div id="cropModal" class="modal-overlay" style="display:none;z-index:300;">
-<div class="modal-window" style="max-width:420px;">
-<h3 style="margin-bottom:12px;">Обрезка фото</h3>
-<div id="cropStage" style="position:relative;width:100%;aspect-ratio:1/1;background:#1e293b;border:3px solid #000;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;">
-<img id="cropImage" draggable="false" style="position:absolute;top:0;left:0;user-select:none;-webkit-user-drag:none;pointer-events:none;">
-<div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,0.55);pointer-events:none;border:2px dashed #fff;"></div>
-</div>
-<div style="margin:14px 0 6px;"><label>Масштаб</label><input type="range" id="cropZoom" min="0.5" max="3" step="0.01" value="1" style="width:100%;"></div>
-<div style="display:flex;gap:10px;margin-top:12px;">
-<button id="cropCancel" style="flex:1;padding:10px;background:none;border:2px solid #000;border-radius:8px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000;">Отмена</button>
-<button id="cropApply" style="flex:1;padding:10px;background:#22c55e;color:#fff;border:2px solid #000;border-radius:8px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000;">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="reader-overlay" id="readerOverlay">
-<div class="reader-window" id="readerWindow">
-<div class="reader-toolbar">
-<button class="close-reader" onclick="closeReader()">✕ Закрыть</button>
-<label style="font-size:13px;font-weight:bold;">Шрифт:</label>
-<select id="readerFont" onchange="applyReaderStyle()">
-<option value="Arial, sans-serif">Arial</option>
-<option value="Calibri, sans-serif">Calibri</option>
-<option value="Consolas, monospace">Consolas</option>
-<option value="'Times New Roman', serif">Times New Roman</option>
-<option value="'Courier New', monospace">Courier New</option>
-<option value="Georgia, serif">Georgia</option>
-<option value="Verdana, sans-serif">Verdana</option>
-<option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
-<option value="'Comic Sans MS', cursive">Comic Sans MS</option>
-<option value="'Palatino Linotype', serif">Palatino Linotype</option>
-</select>
-<label style="font-size:13px;font-weight:bold;">Размер:</label>
-<input type="number" id="readerSize" min="12" max="30" value="16" style="width:70px;" oninput="applyReaderStyle()">
-<button onclick="changeFontSize(-1)">A−</button>
-<button onclick="changeFontSize(1)">A+</button>
-</div>
-<div class="reader-search">
-<input type="text" id="readerSearch" placeholder="🔍 Поиск по тексту..." oninput="searchInBook()">
-<span class="search-count" id="searchCount"></span>
-<button onclick="clearSearch()">Сброс</button>
-</div>
-<h2 class="reader-title" id="readerTitle"></h2>
-<p class="reader-author" id="readerAuthor"></p>
-<div class="reader-disclaimer" id="readerDisclaimer"></div>
-<div class="reader-text" id="readerText"></div>
-</div>
-</div>
-<script>
-let currentCategory='all';
-let photoData=null;
+    <!-- ПРОФИЛЬ -->
+    <div class="income-widget" id="profileWidget">
+        <button id="toggleProfileBtn" class="toggle-profile-btn" onclick="toggleProfile()">✕ Свернуть</button>
+        <div class="profile-content" id="profileContent">
+            <div class="income-widget-title">👤 Профиль</div>
+            <div class="profile-avatar-row">
+                <div class="avatar-preview" id="avatarPreview"><span>Фото</span></div>
+                <label class="file-label">Загрузить<input type="file" id="photoInput" accept="image/*" hidden></label>
+                <button type="button" id="removePhoto" class="link-btn" style="display:none">✕</button>
+            </div>
+            <div class="pf-field"><label for="pfFio">ФИО</label><input type="text" id="pfFio" placeholder="Иванов Иван"></div>
+            <div class="pf-field"><label for="userIncome">Доход в месяц, ₽</label><input type="number" id="userIncome" placeholder="50000"></div>
+            <div class="pf-field"><label for="pfCity">Город</label><input type="text" id="pfCity" placeholder="Москва"></div>
+            <div class="pf-field"><label for="pfGoal">Цель накоплений, ₽</label><input type="number" id="pfGoal" placeholder="500000"></div>
+            <div class="pf-field"><label for="pfMonths">Срок цели, мес.</label><input type="number" id="pfMonths" placeholder="12"></div>
+            <div class="pf-field"><label for="pfSaved">Уже накоплено, ₽</label><input type="number" id="pfSaved" placeholder="0"></div>
+            <button id="saveProfileBtn" class="save-profile-btn" onclick="saveIncome()">💾 Сохранить данные</button>
+            <div class="income-widget-status" id="incomeStatus">Данные не сохранены</div>
+        </div>
+    </div>
 
 
-// ПРОФИЛЬ
-function renderAvatar(fio){const prev=document.getElementById('avatarPreview');const rm=document.getElementById('removePhoto');if(!prev)return;if(photoData){prev.innerHTML=`<img src="${photoData}">`;rm.style.display='inline-block';}else{const init=fio?fio.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join(''):'Фото';prev.innerHTML=`<span>${init}</span>`;rm.style.display='none';}}
-function loadProfile(){const p=JSON.parse(localStorage.getItem('finGramProfile')||'{}');if(p.fio)document.getElementById('pfFio').value=p.fio;if(p.income)document.getElementById('userIncome').value=p.income;if(p.city)document.getElementById('pfCity').value=p.city;if(p.goal)document.getElementById('pfGoal').value=p.goal;if(p.months)document.getElementById('pfMonths').value=p.months;if(p.saved)document.getElementById('pfSaved').value=p.saved;photoData=p.photo||null;renderAvatar(p.fio);const status=document.getElementById('incomeStatus');if(Object.keys(p).length>0){status.style.color='#16a34a';status.textContent=p.income>0?`✓ Данные сохранены (доход: ${Number(p.income).toLocaleString()} ₽)`:'✓ Данные сохранены';}else{status.style.color='#888';status.textContent='Данные не сохранены';}}
-function saveIncome(){const val=parseFloat(document.getElementById('userIncome').value)||0;const status=document.getElementById('incomeStatus');const p={fio:document.getElementById('pfFio').value.trim(),income:val,city:document.getElementById('pfCity').value.trim(),goal:+document.getElementById('pfGoal').value||0,months:+document.getElementById('pfMonths').value||0,saved:+document.getElementById('pfSaved').value||0,photo:photoData};localStorage.setItem('finGramProfile',JSON.stringify(p));if(val>0)localStorage.setItem('userIncome',val);else localStorage.removeItem('userIncome');status.style.color='#16a34a';status.textContent='✓ Данные сохранены';const active=document.getElementById('calcModal').dataset.activeCalc;if(active&&active!=='soon')triggerCalculation(active);clearTimeout(window._st);window._st=setTimeout(()=>{status.textContent=val>0?`✓ Данные сохранены (доход: ${val.toLocaleString()} ₽)`:'✓ Данные сохранены';},2000);}
-function autoSaveProfile(){const p={fio:document.getElementById('pfFio').value.trim(),income:+document.getElementById('userIncome').value||0,city:document.getElementById('pfCity').value.trim(),goal:+document.getElementById('pfGoal').value||0,months:+document.getElementById('pfMonths').value||0,saved:+document.getElementById('pfSaved').value||0,photo:photoData};localStorage.setItem('finGramProfile',JSON.stringify(p));if(p.income>0)localStorage.setItem('userIncome',p.income);else localStorage.removeItem('userIncome');const status=document.getElementById('incomeStatus');status.style.color='#16a34a';status.textContent='✓ Данные сохранены';}
-function getIncome(){return parseFloat(localStorage.getItem('userIncome'))||0;}
-['pfFio','pfCity','pfGoal','pfMonths','pfSaved','userIncome'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',autoSaveProfile);});
-document.getElementById('pfFio').addEventListener('input',e=>renderAvatar(e.target.value));
-document.getElementById('removePhoto').addEventListener('click',()=>{photoData=null;renderAvatar(document.getElementById('pfFio').value);autoSaveProfile();});
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <div class="container">
+        <h1>Финансовые калькуляторы для жизни</h1>
+        <p class="subtitle">50 калькуляторов и полезные материалы</p>
+        
+        <div class="main-tabs">
+            <button class="tab-btn active" onclick="switchTab('calc',this)">🧮 Калькуляторы</button>
+            <button class="tab-btn" onclick="switchTab('books',this)">📚 Полезные материалы</button>
+        </div>
 
 
-// КРОППЕР
-let cropState={img:null,scale:1,minScale:1,x:0,y:0,stageSize:0,dragging:false,startX:0,startY:0,imgX:0,imgY:0};
-const cropModal=document.getElementById('cropModal');const cropStage=document.getElementById('cropStage');const cropImage=document.getElementById('cropImage');const cropZoom=document.getElementById('cropZoom');
-document.getElementById('photoInput').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>openCrop(ev.target.result);reader.readAsDataURL(file);e.target.value='';});
-function openCrop(src){cropModal.style.display='flex';cropImage.onload=()=>{cropState.img=cropImage;cropState.stageSize=cropStage.clientWidth;const cover=Math.max(cropState.stageSize/cropImage.naturalWidth,cropState.stageSize/cropImage.naturalHeight);cropState.minScale=cover;cropState.scale=cover;cropState.x=(cropState.stageSize-cropImage.naturalWidth*cover)/2;cropState.y=(cropState.stageSize-cropImage.naturalHeight*cover)/2;cropZoom.min=cover.toFixed(2);cropZoom.max=(cover*3).toFixed(2);cropZoom.value=cover;applyCropTransform();};cropImage.src=src;}
-function applyCropTransform(){const w=cropState.img.naturalWidth*cropState.scale;const h=cropState.img.naturalHeight*cropState.scale;cropImage.style.width=w+'px';cropImage.style.height=h+'px';cropImage.style.transform=`translate(${cropState.x}px, ${cropState.y}px)`;}
-cropZoom.addEventListener('input',e=>{const newScale=parseFloat(e.target.value);const stage=cropState.stageSize;const cx=stage/2,cy=stage/2;cropState.x=cx-((cx-cropState.x)*newScale)/cropState.scale;cropState.y=cy-((cy-cropState.y)*newScale)/cropState.scale;cropState.scale=newScale;clampCropPosition();applyCropTransform();});
-function clampCropPosition(){const stage=cropState.stageSize;const w=cropState.img.naturalWidth*cropState.scale;const h=cropState.img.naturalHeight*cropState.scale;cropState.x=Math.min(0,Math.max(stage-w,cropState.x));cropState.y=Math.min(0,Math.max(stage-h,cropState.y));}
-function startDrag(e){e.preventDefault();cropState.dragging=true;const p=e.touches?e.touches[0]:e;cropState.startX=p.clientX;cropState.startY=p.clientY;cropState.imgX=cropState.x;cropState.imgY=cropState.y;}
-function moveDrag(e){if(!cropState.dragging)return;const p=e.touches?e.touches[0]:e;cropState.x=cropState.imgX+(p.clientX-cropState.startX);cropState.y=cropState.imgY+(p.clientY-cropState.startY);clampCropPosition();applyCropTransform();}
-function endDrag(){cropState.dragging=false;}
-cropStage.addEventListener('mousedown',startDrag);cropStage.addEventListener('touchstart',startDrag,{passive:false});window.addEventListener('mousemove',moveDrag);window.addEventListener('touchmove',moveDrag,{passive:false});window.addEventListener('mouseup',endDrag);window.addEventListener('touchend',endDrag);
-cropStage.addEventListener('wheel',e=>{e.preventDefault();const delta=e.deltaY>0?-0.05:0.05;const newScale=Math.min(parseFloat(cropZoom.max),Math.max(parseFloat(cropZoom.min),cropState.scale+delta));cropZoom.value=newScale;cropZoom.dispatchEvent(new Event('input'));},{passive:false});
-document.getElementById('cropApply').addEventListener('click',()=>{const size=300;const canvas=document.createElement('canvas');canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');const sw=cropState.stageSize/cropState.scale;const sh=cropState.stageSize/cropState.scale;const sx=-cropState.x/cropState.scale;const sy=-cropState.y/cropState.scale;ctx.drawImage(cropState.img,sx,sy,sw,sh,0,0,size,size);photoData=canvas.toDataURL('image/jpeg',0.85);renderAvatar(document.getElementById('pfFio').value);autoSaveProfile();closeCrop();});
-document.getElementById('cropCancel').addEventListener('click',closeCrop);
-function closeCrop(){cropModal.style.display='none';cropImage.src='';}
+        <div id="tab-calc" class="tab-content active">
+            <div class="search-wrapper"><input type="text" class="search-input" id="searchInput" placeholder="🔍 Найти калькулятор..." oninput="filterCards()"></div>
+            <div class="categories">
+                <button class="cat-btn active" onclick="setCategory('all',this)">Все (51)</button>
+                <button class="cat-btn" onclick="setCategory('home',this)">🏠 Дом и Быт</button>
+                <button class="cat-btn" onclick="setCategory('transport',this)">🚗 Транспорт</button>
+                <button class="cat-btn" onclick="setCategory('tech',this)">💻 Техника</button>
+                <button class="cat-btn" onclick="setCategory('food',this)">🛒 Еда и Покупки</button>
+                <button class="cat-btn" onclick="setCategory('finance',this)">💰 Финансы</button>
+            </div>
+            <div class="cards-grid" id="cardsGrid"></div>
+        </div>
 
 
-// ТАБЫ И ПОИСК
-function switchTab(tab,btn){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('tab-'+tab).classList.add('active');}
-function setCategory(cat,btn){currentCategory=cat;document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filterCards();}
-function filterCards(){const q=document.getElementById('searchInput').value.toLowerCase();document.querySelectorAll('.topic-card').forEach(card=>{const text=card.textContent.toLowerCase();const cats=card.dataset.cat||'';const ok=text.includes(q)&&(currentCategory==='all'||cats.includes(currentCategory));card.style.display=ok?'flex':'none';});}
+        <div id="tab-books" class="tab-content">
+            <div class="books-grid" id="booksGrid"></div>
+        </div>
+    </div>
 
 
-// ДАННЫЕ КНИГ
-const BOOKS=[
-{id:'tarasova',title:'Сам себе финансист',author:'Анастасия Тарасова',color:'#3b82f6',emoji:'💰',desc:'Как ставить цели, управлять расходами и создавать подушку безопасности без аскезы.',paragraphs:['Главная идея: финансы — это не про запреты, а про управление. Начните с аудита — запишите доходы и расходы за месяц.','Цель должна быть конкретной: не «хочу накопить», а «500 000 ₽ на машину к декабрю 2026». Под каждую цель — отдельный счёт.','Подушка безопасности — 3–6 месячных расходов на отдельном счёте с быстрым доступом. Это защита от долгов.','Крупные покупки планируются за 6–12 месяцев: отдельная цель и фиксированная сумма каждый месяц.','Регулярность важнее размера: 10% с каждой зарплаты автоматически эффективнее, чем крупная сумма раз в год.']},
-{id:'lebedev',title:'Деньги делают деньги',author:'Дмитрий Лебедев',color:'#16a34a',emoji:'📈',desc:'Практическое руководство: налоги, брокеры, банковские продукты и построение системы.',paragraphs:['Финансовая свобода — это контроль, а не миллионы. Первый шаг — оптимизация бюджета: убрать лишние подписки, пересмотреть тарифы.','Российские инструменты: вклады, ИИС, брокерские счета, ОФЗ. Сначала понять инструмент, потом инвестировать.','Резервный фонд — приоритет перед инвестициями. Без подушки на 3–6 месяцев рискованные активы опасны.','Диверсификация: не всё в одну акцию или банк. Распределяйте между разными классами активов.','Инвестиции — марафон. Регулярные вложения на длинном горизонте дают результат за счёт сложного процента.']},
-{id:'savenok',title:'Ваши деньги должны работать',author:'Владимир Савенок',color:'#f59e0b',emoji:'🏦',desc:'Консервативные стратегии, управление рисками и диверсификация.',paragraphs:['Определите цели и сроки: краткосрочные — вклады, среднесрочные — облигации, долгосрочные — акции и фонды.','Риск и доходность связаны: выше потенциальная доходность — выше вероятность потерь. Не вкладывайте последние деньги.','Диверсификация — распределение между классами активов, валютами и сроками. Это снижает зависимость портфеля от одного рынка.','Ребалансировка раз в год фиксирует прибыль и поддерживает пропорции портфеля.','Главный вывод: деньги должны работать под контролем. Дисциплина важнее «секретной» стратегии.']},
-{id:'markov',title:'Хулиномика',author:'Алексей Марков',color:'#dc2626',emoji:'🎓',desc:'Сложные вещи простым языком: инфляция, центробанки, фондовый рынок.',paragraphs:['Книга объясняет макроэкономику: инфляция, ключевая ставка, роль центробанков. Понимание помогает принимать решения осознанно.','Деньги обесцениваются. Хранить всё в наличных — проигрышная стратегия на длинном горизонте.','Фондовый рынок — не казино, а механизм перераспределения капитала. Долгосрочный инвестор имеет преимущество.','Психология: страх, жадность и стадное чувство толкают покупать на пике и продавать на дне.','Финансовая грамотность — база. Понимая экономику, проще не паниковать и строить долгосрочную стратегию.']},
-{id:'buffett',title:'Уоррен Баффет: Правила инвестирования',author:'Уоррен Баффет (конспект)',color:'#047857',emoji:'🎩',desc:'Главные принципы самого известного инвестора: дисциплина, долгий горизонт и покупка того, что понимаешь.',paragraphs:['Правило №1: никогда не теряйте деньги. Правило №2: не забывайте правило №1. Баффет считает защиту капитала важнее погони за сверхприбылью.','Инвестируйте только в то, что вы понимаете. Если вы не можете объяснить бизнес компании простыми словами, не покупайте её акции.','Рынок — это инструмент для перекладывания денег от нетерпеливых к терпеливым. Долгосрочный горизонт (10+ лет) сглаживает кризисы.','Лучшая инвестиция — в себя: образование, навыки и здоровье дают самую высокую доходность.','Не пытайтесь предсказать рынок. Покупайте качественные компании и держите их, пока бизнес остается сильным.']},
-{id:'musk',title:'Илон Маск: Предпринимательство и риск',author:'Илон Маск (конспект)',color:'#1d4ed8',emoji:'🚀',desc:'Как мыслить масштабно, управлять рисками и строить бизнес на стыке технологий и финансов.',paragraphs:['Мыслите с нуля (first principles). Не копируйте конкурентов — разбирайте задачу на базовые физические или экономические элементы и стройте решение заново.','Риск должен быть просчитан. Маск не призывает к безрассудству: он инвестирует в то, где видит инженерную и экономическую целесообразность.','Скорость важнее идеальности. Быстрый запуск продукта и обратная связь от рынка дают больше, чем годы разработки в закрытом режиме.','Кризис — это возможность. Когда другие сокращают расходы, сильные компании могут захватывать рынок и нанимать лучших.','Личный пример и погружение в детали: лидер должен разбираться в продукте лучше всех, иначе команда теряет фокус.']},
-{id:'kahneman',title:'Даниэль Канеман: Психология денег',author:'Даниэль Канеман (конспект)',color:'#7c3aed',emoji:'🧠',desc:'Нобелевский лауреат о том, как эмоции и когнитивные искажения мешают нам принимать финансовые решения.',paragraphs:['Люди не рациональны. Мы принимаем решения на основе эмоций, стадного чувства и «быстрых» эвристик, а не холодного расчёта.','Потеря ощущается сильнее, чем выигрыш (avoidance of loss). Поэтому инвесторы часто держат убыточные активы в надежде «отыграться».','Эффект владения: мы переоцениваем то, что уже имеем. Это мешает продавать плохие активы и менять неудачные стратегии.','Избегайте импульсивных решений. Пауза и письменный план снижают влияние эмоций на бюджет и инвестиции.','Финансовый успех — это не только математика, но и умение управлять собой и своими реакциями на новости.']},
-{id:'dalio',title:'Рэй Далио: Принципы и макроэкономика',author:'Рэй Далио (конспект)',color:'#b45309',emoji:'🌍',desc:'Основатель Bridgewater о циклах экономики, диверсификации и системном подходе к деньгам.',paragraphs:['Экономика — это машина из циклов: кредитные, процентные, инфляционные. Понимание цикла помогает не паниковать в кризис и не эйфорить на пике.','Диверсификация — единственная бесплатная страховка. Никогда не ставьте всё на один актив, даже если он кажется идеальным.','Принципы важнее интуиции. Запишите свои правила (например, «не покупать на эмоциях»), и следуйте им, когда рынок штормит.','Боль и ошибки — это обратная связь. Далио советует анализировать неудачи и превращать их в правила, а не прятать.','Долгосрочный успех — это система: бюджет, резерв, регулярные инвестиции и контроль рисков.']},
-{id:'drucker',title:'Питер Друкер: Эффективный менеджмент',author:'Питер Друкер (конспект)',color:'#0369a1',emoji:'📊',desc:'Отец современного менеджмента о целях, эффективности и роли знания в экономике.',paragraphs:['Управление по целям (MBO): менеджер и сотрудник должны совместно ставить конкретные измеримые цели, а не просто «работать хорошо».','Эффективность — это делать правильные вещи, а результативность — делать вещи правильно. Друкер призывал фокусироваться на первом.','Работник знаний — главный актив современной компании. Его нельзя «контролировать», им нужно управлять через ответственность и автономию.','Простота — ключевой принцип. Сложные системы и правила убивают гибкость и мешают компании реагировать на изменения.','Бизнес существует для создания клиента. Маркетинг и инновации — две главные функции, всё остальное — затраты.']},
-{id:'graham',title:'Бенджамин Грэм: Разумный инвестор',author:'Бенджамин Грэм (конспект)',color:'#15803d',emoji:'📚',desc:'Учитель Уоррена Баффета о безопасности, марже и разнице между инвестицией и спекуляцией.',paragraphs:['Инвестиция — это операция, основанная на тщательном анализе, безопасности основной суммы и адекватной доходности. Всё остальное — спекуляция.','«Мистер Рынок» — это маниакально-депрессивный партнёр, который каждый день предлагает купить или продать. Не позволяйте его настроению управлять вами.','Маржа безопасности: покупайте только тогда, когда цена значительно ниже внутренней стоимости. Это защита от ошибок и кризисов.','Диверсификация — простой способ снизить риск. Не кладите все яйца в одну корзину, даже если корзина кажется надёжной.','Инвестор должен быть дисциплинированным и эмоционально устойчивым. Интеллект помогает, но характер важнее.']},
-{id:'munger',title:'Чарли Мангер: Здравый смысл и дисциплина',author:'Чарли Мангер (конспект)',color:'#b91c1c',emoji:'🧩',desc:'Партнёр Баффета о ментальных моделях, терпении и избегании глупости.',paragraphs:['Ментальные модели: используйте знания из разных дисциплин (психология, экономика, физика), чтобы принимать решения, а не зацикливайтесь на одной области.','Избегайте глупости, а не пытайтесь быть гением. Убрать очевидные ошибки проще, чем найти гениальную идею.','Терпение — оружие инвестора. Большую часть времени нужно ничего не делать и ждать, когда появится действительно хорошая возможность.','Инверсия: думайте о том, что может пойти не так, а не только о том, как всё будет хорошо. Это спасает от катастроф.','Честность и репутация — главный капитал. Мангер говорил, что не взял бы бизнес, который требует быть нечестным, даже за большие деньги.']},
-{id:'taleb',title:'Нассим Талеб: Чёрные лебеди и антихрупкость',author:'Нассим Талеб (конспект)',color:'#4f46e5',emoji:'🦢',desc:'О том, как непредсказуемые события меняют мир и как извлекать из них пользу.',paragraphs:['Чёрный лебедь — событие, которое невозможно предсказать, но оно имеет огромные последствия. Кризисы 2008 и пандемия — примеры.','Мы склонны недооценивать риски редких событий. Финансовые модели часто предполагают «нормальное» распределение, но реальность тяжелее.','Антихрупкость: некоторые системы выигрывают от стресса и неопределённости. Личные финансы можно сделать антихрупкими через резервы и диверсификацию.','Стратегия «штанги»: большая часть капитала в максимально безопасных активах + малая доля в очень рискованных, но с огромным потенциалом. Середина — самая уязвимая.','Не пытайтесь предсказать будущее. Готовьтесь к разным сценариям и сохраняйте возможность действовать, когда другие в панике.']},
-{id:'bogle',title:'Джон Богл: Индексное инвестирование',author:'Джон Богл (конспект)',color:'#0d9488',emoji:'📈',desc:'Основатель Vanguard о том, почему простые индексные фонды побеждают активных управляющих.',paragraphs:['Издержки имеют значение. Высокие комиссии фондов «съедают» значительную часть доходности на длинном горизонте.','Индексный фонд покупает весь рынок и держит его. Это просто, дёшево и в долгосрочной перспективе обгоняет большинство активных фондов.','Не пытайтесь обыграть рынок. Профессиональные управляющие в среднем не делают этого после вычета комиссий.','Дисциплина важнее мастерства. Регулярные покупки индексного фонда (усреднение) снижают влияние волатильности.','Инвестируйте на десятилетия и не смотрите на ежедневные колебания. Время на рынке важнее времени входа.']},
-{id:'ford',title:'Генри Форд: Бережливость и производство',author:'Генри Форд (конспект)',color:'#78350f',emoji:'⚙️',desc:'Основатель Ford Motor о снижении издержек, эффективности и справедливой оплате.',paragraphs:['Снижение издержек — не самоцель, а способ сделать продукт доступным для большего числа людей. Форд снижал цену Model T, повышая зарплаты рабочим.','Стандартизация и конвейер: простота и повторяемость снижают затраты и повышают качество. Сложные процессы дороже и медленнее.','Платите достаточно, чтобы работник мог купить продукт, который он производит. Это создаёт внутренний рынок и снижает текучесть.','Не берите кредиты на роскошь и не тратьте на то, что не приносит дохода. Бережливость в бизнесе — это не скупость, а фокус на главном.','Инновации должны быть практичными. Идея, которую нельзя реализовать массово и дёшево, остаётся игрушкой.']}
-];
+    <!-- МОДАЛКА КАЛЬКУЛЯТОРА -->
+    <div class="modal-overlay" id="calcModal" onclick="closeModalOutside(event)">
+        <div class="modal-window">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-desc" id="modalDesc"></p>
+            <div id="modalBody"></div>
+        </div>
+    </div>
 
 
-function renderBooks(){const grid=document.getElementById('booksGrid');grid.innerHTML=BOOKS.map(b=>`<div class="book-card"><div class="book-cover" style="background:${b.color};">${b.emoji}</div><div class="book-info"><div class="book-title">${b.title}</div><div class="book-author">${b.author}</div><div class="book-desc">${b.desc}</div><button class="read-btn" onclick="openReader('${b.id}')">📖 Читать</button></div></div>`).join('');}
-let currentBook=null;
-function openReader(bookId){const book=BOOKS.find(b=>b.id===bookId);if(!book)return;currentBook=book;document.getElementById('readerTitle').textContent=book.title;document.getElementById('readerAuthor').textContent=book.author;document.getElementById('readerDisclaimer').innerHTML='<b>⚠️ Внимание:</b> это сокращённый конспект (около 5 абзацев), созданный в образовательных целях. Из-за авторских прав полный текст книги здесь не размещён. Конспект передаёт ключевые идеи, но не заменяет чтение оригинала.';document.getElementById('readerText').innerHTML=book.paragraphs.map(p=>`<p>${p}</p>`).join('');document.getElementById('readerSearch').value='';document.getElementById('searchCount').textContent='';document.getElementById('readerOverlay').classList.add('open');document.body.style.overflow='hidden';applyReaderStyle();}
-function closeReader(){document.getElementById('readerOverlay').classList.remove('open');document.body.style.overflow='';}
-function applyReaderStyle(){
-    const font = document.getElementById('readerFont').value;
-    const size = document.getElementById('readerSize').value;
-    const textEl = document.getElementById('readerText');
-    
-    // 1. Ставим шрифт на всю обёртку
-    textEl.style.fontFamily = font;
-    
-    // 2. И принудительно на каждый параграф
-    document.querySelectorAll('#readerText p').forEach(p => {
-        p.style.fontFamily = font;
-        p.style.fontSize = size + 'px';
-    });
-}
-function changeFontSize(delta){const input=document.getElementById('readerSize');let v=parseInt(input.value)||16;v=Math.min(30,Math.max(12,v+delta));input.value=v;applyReaderStyle();}
-function searchInBook(){if(!currentBook)return;const query=document.getElementById('readerSearch').value.trim();const textEl=document.getElementById('readerText');const countEl=document.getElementById('searchCount');textEl.innerHTML=currentBook.paragraphs.map(p=>`<p>${p}</p>`).join('');if(!query){countEl.textContent='';return;}const escaped=query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const regex=new RegExp(escaped,'gi');let total=0;textEl.querySelectorAll('p').forEach(p=>{const original=p.innerHTML;const replaced=original.replace(regex,match=>{total++;return `<mark>${match}</mark>`;});p.innerHTML=replaced;});countEl.textContent=total>0?`Найдено: ${total}`:'Не найдено';applyReaderStyle();}
-function clearSearch(){document.getElementById('readerSearch').value='';document.getElementById('searchCount').textContent='';if(currentBook){document.getElementById('readerText').innerHTML=currentBook.paragraphs.map(p=>`<p>${p}</p>`).join('');applyReaderStyle();}}
+    <!-- КРОППЕР -->
+    <div id="cropModal" class="modal-overlay" style="display:none;z-index:300;">
+        <div class="modal-window" style="max-width:420px;">
+            <h3 style="margin-bottom:12px;">Обрезка фото</h3>
+            <div id="cropStage" style="position:relative;width:100%;aspect-ratio:1/1;background:#1e293b;border:3px solid #000;border-radius:12px;overflow:hidden;cursor:grab;touch-action:none;">
+                <img id="cropImage" draggable="false" style="position:absolute;top:0;left:0;user-select:none;-webkit-user-drag:none;pointer-events:none;">
+                <div style="position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,0.55);pointer-events:none;border:2px dashed #fff;"></div>
+            </div>
+            <div style="margin:14px 0 6px;"><label>Масштаб</label><input type="range" id="cropZoom" min="0.5" max="3" step="0.01" value="1" style="width:100%;"></div>
+            <div style="display:flex;gap:10px;margin-top:12px;">
+                <button id="cropCancel" style="flex:1;padding:10px;background:none;border:2px solid #000;border-radius:8px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000;">Отмена</button>
+                <button id="cropApply" style="flex:1;padding:10px;background:#22c55e;color:#fff;border:2px solid #000;border-radius:8px;font-weight:bold;cursor:pointer;box-shadow:0 2px 0 #000;">Сохранить</button>
+            </div>
+        </div>
+    </div>
 
 
-// КАЛЬКУЛЯТОРЫ (СПИСОК 50)
-const CALCS=[];
-function addCalc(type,title,cat,desc,fields,calc){CALCS.push({type,title,cat,desc,fields,calc});}
-addCalc('installment_vs_discount','Рассрочка или скидка','finance food tech','Сравните покупку со скидкой сразу и беспроцентную рассрочку с учётом вашего дохода.',[{id:'c1_price',label:'Цена товара без скидки (₽)',ph:'40000'},{id:'c1_disc',label:'Скидка при оплате сразу (%)',ph:'10'},{id:'c1_months',label:'Срок рассрочки (месяцев)',ph:'6'}],f=>{if(f.c1_price<=0)return 'Введите цену товара.';const discPrice=f.c1_price*(1-f.c1_disc/100);const saved=f.c1_price-discPrice;const monthly=f.c1_price/(f.c1_months||1);const inc=getIncome();let note=inc>0?`<br>📊 <b>С учётом дохода (${inc.toLocaleString()} ₽):</b> рассрочка — <b>${((monthly/inc)*100).toFixed(1)}%</b> дохода, покупка сразу — <b>${((discPrice/inc)*100).toFixed(0)}%</b>.`:`<br>💡 <i>Укажите доход в профиле.</i>`;return `✅ <b>Выгоднее по деньгам:</b> купить сразу за <b>${discPrice.toLocaleString()} ₽</b> (экономия <b>${saved.toLocaleString()} ₽</b>).<br>💳 <b>В рассрочку:</b> по <b>${Math.round(monthly).toLocaleString()} ₽/мес.</b> в течение ${f.c1_months} мес.${note}`;});
-addCalc('cashback_vs_discount','Кешбек или скидка','finance food','Что принесёт больше выгоды: возврат баллами/рублями или прямая скидка.',[{id:'c2_sum',label:'Сумма покупки (₽)',ph:'15000'},{id:'c2_cb',label:'Процент кешбека по карте (%)',ph:'7'},{id:'c2_disc',label:'Прямая скидка продавца (₽)',ph:'900'}],f=>{if(f.c2_sum<=0)return 'Введите сумму покупки.';const cbRub=f.c2_sum*(f.c2_cb/100);const diff=Math.abs(cbRub-f.c2_disc);let v=cbRub>f.c2_disc?`🏆 <b>Выгоднее кешбек!</b> Вернётся <b>${cbRub.toLocaleString()} ₽</b> (на <b>${diff.toLocaleString()} ₽</b> больше скидки).`:f.c2_disc>cbRub?`🏆 <b>Выгоднее скидка!</b> Экономия <b>${f.c2_disc.toLocaleString()} ₽</b> сразу (на <b>${diff.toLocaleString()} ₽</b> больше кешбека).`:`⚖️ <b>Одинаково:</b> оба варианта дают <b>${cbRub.toLocaleString()} ₽</b>.`;const inc=getIncome();return v+(inc>0?`<br>💼 Чек — <b>${((f.c2_sum/inc)*100).toFixed(1)}%</b> дохода.`:'');});
-addCalc('gym_vs_single','Абонемент в зал или разовые занятия','home','Точка окупаемости абонемента и нагрузка на месячный бюджет.',[{id:'c3_single',label:'Цена разового занятия (₽)',ph:'650'},{id:'c3_pass',label:'Цена абонемента на месяц (₽)',ph:'3800'},{id:'c3_visits',label:'Тренировок в месяц (шт)',ph:'8'}],f=>{if(f.c3_single<=0||f.c3_pass<=0||f.c3_visits<=0)return 'Заполните все поля.';const singleTotal=f.c3_single*f.c3_visits;const minVisits=Math.ceil(f.c3_pass/f.c3_single);const actual=Math.min(singleTotal,f.c3_pass);const v=singleTotal>f.c3_pass?`✅ <b>Абонемент выгоднее!</b> Разово — ${singleTotal.toLocaleString()} ₽ вместо ${f.c3_pass.toLocaleString()} ₽ (экономия <b>${(singleTotal-f.c3_pass).toLocaleString()} ₽</b>).`:`✅ <b>Разовые выгоднее!</b> Потратите ${singleTotal.toLocaleString()} ₽, абонемент окупится от <b>${minVisits} раз</b> в месяц.`;const inc=getIncome();return v+(inc>0?`<br>💰 Спорт — <b>${((actual/inc)*100).toFixed(1)}%</b> дохода.`:'');});
-addCalc('save_vs_credit','Накопить или взять кредит','finance tech transport','Сколько копить исходя из дохода и сколько переплатите банку.',[{id:'c4_price',label:'Стоимость покупки (₽)',ph:'90000'},{id:'c4_rate',label:'Ставка по кредиту (% годовых)',ph:'22'},{id:'c4_months',label:'Срок кредита (месяцев)',ph:'12'}],f=>{if(f.c4_price<=0)return 'Введите стоимость покупки.';const mRate=f.c4_rate/100/12;const months=f.c4_months||1;let monthly=f.c4_price/months;if(mRate>0)monthly=f.c4_price*(mRate*Math.pow(1+mRate,months))/(Math.pow(1+mRate,months)-1);const overpay=monthly*months-f.c4_price;const inc=getIncome();let savePart='';if(inc>0){const comfortable=inc*0.25;const monthsToSave=Math.ceil(f.c4_price/comfortable);savePart=`<br>⏳ <b>Если копить:</b> 25% дохода (<b>${comfortable.toLocaleString()} ₽/мес.</b>) → <b>${monthsToSave} мес.</b> (кредит — <b>${((monthly/inc)*100).toFixed(1)}%</b> зарплаты).`;}else savePart=`<br>⚠️ <i>Укажите доход в профиле.</i>`;return `🏦 <b>В кредит на ${months} мес.:</b> платёж <b>${Math.round(monthly).toLocaleString()} ₽/мес.</b>, переплата — <b>${Math.round(overpay).toLocaleString()} ₽</b>.${savePart}`;});
-addCalc('piggy_vs_deposit','Деньги в копилке или вклад','finance','Сравнение хранения наличных дома (с инфляцией) и банковского вклада.',[{id:'c5_sum',label:'Сумма сбережений (₽)',ph:'100000'},{id:'c5_rate',label:'Ставка по вкладу (% годовых)',ph:'18',value:'18'},{id:'c5_months',label:'Срок хранения (месяцев)',ph:'12',value:'12'}],f=>{if(f.c5_sum<=0)return 'Введите сумму сбережений.';const months=f.c5_months||1;const bankTotal=f.c5_sum*Math.pow(1+(f.c5_rate/100)/12,months);const profit=bankTotal-f.c5_sum;const realPower=f.c5_sum/Math.pow(1+0.075/12,months);const inflLoss=f.c5_sum-realPower;return `🏦 <b>Вклад под ${f.c5_rate}%:</b> через ${months} мес. — <b>${Math.round(bankTotal).toLocaleString()} ₽</b> (прибыль <b>+${Math.round(profit).toLocaleString()} ₽</b>).<br>🏠 <b>Копилка:</b> ${f.c5_sum.toLocaleString()} ₽, но инфляция (~7.5%) снизит реальную ценность на <b>-${Math.round(inflLoss).toLocaleString()} ₽</b>.`;});
-addCalc('delivery_vs_store','Доставка или магазин','food','Сравните заказ продуктов с доставкой и поход в магазин с учётом времени.',[{id:'c10_store',label:'Сумма заказа в магазине (₽)',ph:'3000'},{id:'c10_markup',label:'Наценка доставки (%)',ph:'15'},{id:'c10_fee',label:'Стоимость доставки (₽)',ph:'200'},{id:'c10_hours',label:'Время на поход (часов)',ph:'1.5'}],f=>{if(f.c10_store<=0)return 'Введите сумму заказа.';const delivery=f.c10_store*(1+f.c10_markup/100)+f.c10_fee;const inc=getIncome();const timeCost=inc>0?(inc/160)*f.c10_hours:0;const storeTotal=f.c10_store+timeCost;return `🛒 <b>Магазин:</b> ${f.c10_store.toLocaleString()} ₽${timeCost?` + время ≈ ${timeCost.toFixed(0)} ₽`:''} = <b>${storeTotal.toFixed(0)} ₽</b><br>🚚 <b>Доставка:</b> <b>${delivery.toFixed(0)} ₽</b><br>✅ <b>Выгоднее: ${storeTotal<delivery?'магазин':'доставка'}</b>`;});
-addCalc('car_credit_vs_cash','Машина в кредит или купить сразу','transport','Переплата по автокредиту и накопление на машину.',[{id:'c11_price',label:'Цена машины (₽)',ph:'1500000'},{id:'c11_down',label:'Первый взнос (₽)',ph:'300000'},{id:'c11_rate',label:'Ставка (% годовых)',ph:'18'},{id:'c11_months',label:'Срок (месяцев)',ph:'60'}],f=>{if(f.c11_price<=0||f.c11_months<=0)return 'Введите цену и срок.';const body=f.c11_price-f.c11_down;const r=f.c11_rate/100/12;const monthly=r>0?body*r/(1-Math.pow(1+r,-f.c11_months)):body/f.c11_months;const total=monthly*f.c11_months+f.c11_down;const overpay=total-f.c11_price;const inc=getIncome();return `💳 <b>Кредит:</b> ${Math.round(monthly).toLocaleString()} ₽/мес${inc>0?` (<b>${((monthly/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>💰 <b>Всего:</b> ${Math.round(total).toLocaleString()} ₽<br>⚠️ <b>Переплата:</b> ${Math.round(overpay).toLocaleString()} ₽`;});
-addCalc('led_vs_regular','LED лампы или обычные','home tech','За сколько окупятся LED-лампы по сравнению с лампами накаливания.',[{id:'c12_led_price',label:'Цена LED-лампы (₽)',ph:'300'},{id:'c12_led_w',label:'Мощность LED (Вт)',ph:'9'},{id:'c12_inc_price',label:'Цена обычной (₽)',ph:'50'},{id:'c12_inc_w',label:'Мощность обычной (Вт)',ph:'60'},{id:'c12_hours',label:'Часов в день',ph:'4'},{id:'c12_tariff',label:'Тариф (₽/кВт·ч)',ph:'5'}],f=>{if(!f.c12_led_w||!f.c12_inc_w||!f.c12_hours||!f.c12_tariff)return 'Заполните все поля.';const led=f.c12_led_price+(f.c12_led_w*f.c12_hours*365/1000)*f.c12_tariff;const inc=f.c12_inc_price+(f.c12_inc_w*f.c12_hours*365/1000)*f.c12_tariff;const save=inc-led;const payback=save>0?(f.c12_led_price/(save/365)).toFixed(0):'—';return `💡 <b>LED за год:</b> ${led.toFixed(0)} ₽<br>🔆 <b>Обычная за год:</b> ${inc.toFixed(0)} ₽<br>✅ <b>Экономия:</b> ${save.toFixed(0)} ₽/год<br>⏱ <b>Окупаемость:</b> ${payback} дн.`;});
-addCalc('taxi_vs_carsharing','Такси или каршеринг','transport','Стоимость поездок на такси и каршеринге.',[{id:'c13_trips',label:'Поездок в месяц',ph:'20'},{id:'c13_taxi',label:'Средняя цена такси (₽)',ph:'400'},{id:'c13_car_min',label:'Каршеринг за минуту (₽)',ph:'10'},{id:'c13_minutes',label:'Длительность поездки (мин)',ph:'25'}],f=>{const taxiTotal=f.c13_trips*f.c13_taxi;const carTotal=f.c13_trips*f.c13_car_min*f.c13_minutes;const inc=getIncome();return `🚕 <b>Такси:</b> ${taxiTotal.toLocaleString()} ₽/мес${inc>0?` (<b>${((taxiTotal/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🚗 <b>Каршеринг:</b> ${carTotal.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${taxiTotal<carTotal?'такси':'каршеринг'}</b>`;});
-addCalc('own_food_vs_delivery','Своя еда или доставка','food home','Домашняя еда vs заказ готовой еды.',[{id:'c14_grocery',label:'Продукты на неделю (₽)',ph:'5000'},{id:'c14_orders',label:'Заказов в неделю (шт)',ph:'5'},{id:'c14_check',label:'Средний чек доставки (₽)',ph:'800'}],f=>{const own=f.c14_grocery*4.33;const del=f.c14_orders*f.c14_check*4.33;const inc=getIncome();return `🍳 <b>Своя еда:</b> ${own.toFixed(0)} ₽/мес${inc>0?` (<b>${((own/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🛵 <b>Доставка:</b> ${del.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${own<del?'своя еда':'доставка'}</b><br>💸 <b>Экономия:</b> ${Math.abs(del-own).toFixed(0)} ₽/мес`;});
-addCalc('own_pc_vs_cloud','Свой ПК или облачный гейминг','tech','Собрать ПК или платить за облако.',[{id:'c15_pc',label:'Цена ПК (₽)',ph:'80000'},{id:'c15_life',label:'Срок службы (мес.)',ph:'48'},{id:'c15_power',label:'Электричество (₽/мес)',ph:'300'},{id:'c15_cloud',label:'Подписка на облако (₽/мес)',ph:'1500'}],f=>{const pcMonthly=f.c15_life>0?(f.c15_pc/f.c15_life)+f.c15_power:0;const diff=f.c15_cloud-pcMonthly;const payback=diff>0&&pcMonthly>0?(f.c15_pc/diff).toFixed(0):'—';const inc=getIncome();return `🖥 <b>Свой ПК:</b> ${pcMonthly.toFixed(0)} ₽/мес${inc>0?` (<b>${((pcMonthly/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>☁️ <b>Облако:</b> ${f.c15_cloud.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${pcMonthly<f.c15_cloud?'свой ПК':'облако'}</b><br>⏱ <b>Окупаемость ПК:</b> ${payback} мес.`;});
-addCalc('coffee_machine_vs_cup','Своя кофемашина или кофе с собой','home food','Расходы на кофемашину и покупку кофе вне дома.',[{id:'c16_machine',label:'Цена кофемашины (₽)',ph:'20000'},{id:'c16_beans',label:'Зерно на чашку (₽)',ph:'30'},{id:'c16_cups',label:'Чашек в день',ph:'2'},{id:'c16_cup',label:'Цена кофе с собой (₽)',ph:'200'}],f=>{const own=f.c16_cups*30*f.c16_beans;const cup=f.c16_cups*30*f.c16_cup;const diff=cup-own;const payback=diff>0?(f.c16_machine/diff).toFixed(0):'—';const inc=getIncome();return `☕ <b>Своя:</b> ${own.toFixed(0)} ₽/мес${inc>0?` (<b>${((own/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🥤 <b>С собой:</b> ${cup.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${own<cup?'своя':'с собой'}</b><br>⏱ <b>Окупаемость:</b> ${payback} мес.`;});
-addCalc('water_filter_vs_bottles','Своя вода или фильтр','home food','Бутилированная вода vs фильтр.',[{id:'c17_filter',label:'Цена фильтра (₽)',ph:'5000'},{id:'c17_cart',label:'Смена картриджа (₽)',ph:'800'},{id:'c17_cartMonths',label:'Смена раз в (мес.)',ph:'3'},{id:'c17_bottles',label:'Бутылок в месяц (шт)',ph:'20'},{id:'c17_bottlePrice',label:'Цена бутылки (₽)',ph:'50'}],f=>{const filterMonth=f.c17_cartMonths>0?f.c17_cart/f.c17_cartMonths:0;const bottleMonth=f.c17_bottles*f.c17_bottlePrice;const diff=bottleMonth-filterMonth;const payback=diff>0&&f.c17_filter>0?(f.c17_filter/diff).toFixed(0):'—';const inc=getIncome();return `🚰 <b>Фильтр:</b> ${filterMonth.toFixed(0)} ₽/мес${inc>0?` (<b>${((filterMonth/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>💧 <b>Бутылки:</b> ${bottleMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${filterMonth<bottleMonth?'фильтр':'бутылки'}</b><br>⏱ <b>Окупаемость фильтра:</b> ${payback} мес.`;});
-addCalc('own_book_vs_ebook','Своя книга или электронная','tech home','Бумажные книги vs электронные + читалка.',[{id:'c18_paper',label:'Цена бумажной (₽)',ph:'800'},{id:'c18_books',label:'Книг в месяц (шт)',ph:'2'},{id:'c18_ebook',label:'Цена электронной (₽)',ph:'200'},{id:'c18_reader',label:'Цена читалки (₽)',ph:'12000'}],f=>{const paper=f.c18_paper*f.c18_books;const ebook=f.c18_ebook*f.c18_books;const diff=paper-ebook;const payback=diff>0&&f.c18_reader>0?(f.c18_reader/diff).toFixed(0):'—';const inc=getIncome();return `📖 <b>Бумажные:</b> ${paper.toFixed(0)} ₽/мес${inc>0?` (<b>${((paper/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>📱 <b>Электронные:</b> ${ebook.toFixed(0)} ₽/мес + читалка ${f.c18_reader.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${ebook<paper?'электронные':'бумажные'}</b><br>⏱ <b>Окупаемость читалки:</b> ${payback} мес.`;});
-addCalc('public_transport_vs_bike','Общественный транспорт или самокат/велосипед','transport','Проездной vs покупка/износ самоката или велосипеда.',[{id:'c19_pass',label:'Проездной на месяц (₽)',ph:'2500'},{id:'c19_bike',label:'Цена самоката/велосипеда (₽)',ph:'30000'},{id:'c19_life',label:'Срок службы (мес.)',ph:'36'},{id:'c19_service',label:'Обслуживание (₽/мес)',ph:'300'}],f=>{const bikeMonth=f.c19_life>0?(f.c19_bike/f.c19_life)+f.c19_service:f.c19_service;const diff=f.c19_pass-bikeMonth;const payback=diff>0&&f.c19_bike>0?(f.c19_bike/diff).toFixed(0):'—';const inc=getIncome();return `🚌 <b>Проездной:</b> ${f.c19_pass.toLocaleString()} ₽/мес${inc>0?` (<b>${((f.c19_pass/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🛴 <b>Самокат/велосипед:</b> ${bikeMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${bikeMonth<f.c19_pass?'самокат/велосипед':'транспорт'}</b><br>⏱ <b>Окупаемость:</b> ${payback} мес.`;});
-addCalc('buy_vs_rent','Купить жилье или взять в аренду','home finance','Ипотека vs аренда с учётом роста цен.',[{id:'c20_price',label:'Цена квартиры (₽)',ph:'8000000'},{id:'c20_down',label:'Первый взнос (₽)',ph:'2000000'},{id:'c20_rate',label:'Ставка по ипотеке (%)',ph:'12'},{id:'c20_years',label:'Срок ипотеки (лет)',ph:'20'},{id:'c20_rent',label:'Аренда похожей квартиры (₽/мес)',ph:'40000'}],f=>{const body=f.c20_price-f.c20_down;const months=f.c20_years*12;const r=f.c20_rate/100/12;const monthly=r>0?body*r/(1-Math.pow(1+r,-months)):body/months;const totalCredit=monthly*months+f.c20_down;const rentTotal=f.c20_rent*months;return `🏠 <b>Ипотека:</b> ${Math.round(monthly).toLocaleString()} ₽/мес, всего выплат <b>${Math.round(totalCredit).toLocaleString()} ₽</b>.<br>🏢 <b>Аренда:</b> ${f.c20_rent.toLocaleString()} ₽/мес, за ${f.c20_years} лет — <b>${Math.round(rentTotal).toLocaleString()} ₽</b>.<br>✅ <b>По деньгам выгоднее: ${rentTotal<totalCredit?'аренда':'ипотека'}</b>`;});
-addCalc('public_vs_taxi','Общественный транспорт или такси','transport','Проездной vs ежедневное такси.',[{id:'c21_pass',label:'Проездной (₽/мес)',ph:'2500'},{id:'c21_taxi',label:'Такси в день (₽)',ph:'300'},{id:'c21_days',label:'Дней в месяц',ph:'22'}],f=>{const taxiMonth=f.c21_taxi*f.c21_days;return `🚌 <b>Проездной:</b> ${f.c21_pass.toLocaleString()} ₽/мес<br>🚕 <b>Такси:</b> ${taxiMonth.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${f.c21_pass<taxiMonth?'транспорт':'такси'}</b><br>💸 <b>Разница:</b> ${Math.abs(taxiMonth-f.c21_pass).toLocaleString()} ₽/мес`;});
-addCalc('petrol_vs_electric','Бензин или электромобиль','transport','Стоимость топлива/электричества на 100 км.',[{id:'c22_km',label:'Пробег в месяц (км)',ph:'1500'},{id:'c22_petrol',label:'Расход бензина (л/100 км)',ph:'8'},{id:'c22_price',label:'Цена бензина (₽/л)',ph:'60'},{id:'c22_elec',label:'Расход электро (кВт·ч/100 км)',ph:'15'},{id:'c22_tariff',label:'Тариф (₽/кВт·ч)',ph:'5'}],f=>{const petrolMonth=f.c22_km/100*f.c22_petrol*f.c22_price;const elecMonth=f.c22_km/100*f.c22_elec*f.c22_tariff;return `⛽ <b>Бензин:</b> ${petrolMonth.toFixed(0)} ₽/мес<br>⚡ <b>Электро:</b> ${elecMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${elecMonth<petrolMonth?'электромобиль':'бензин'}</b><br>💸 <b>Экономия:</b> ${Math.abs(petrolMonth-elecMonth).toFixed(0)} ₽/мес`;});
-addCalc('washer_vs_dryclean','Стиральная машина или химчистка','home','Своя стирка vs химчистка.',[{id:'c23_washer',label:'Цена машинки (₽)',ph:'30000'},{id:'c23_life',label:'Срок службы (мес.)',ph:'84'},{id:'c23_powder',label:'Порошок/вода (₽/мес)',ph:'500'},{id:'c23_dry',label:'Химчистка (₽/мес)',ph:'2000'}],f=>{const own=f.c23_life>0?(f.c23_washer/f.c23_life)+f.c23_powder:f.c23_powder;return `🧺 <b>Своя машинка:</b> ${own.toFixed(0)} ₽/мес<br>👔 <b>Химчистка:</b> ${f.c23_dry.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${own<f.c23_dry?'своя машинка':'химчистка'}</b>`;});
-addCalc('rassrochka_vs_skidka2','Рассрочка 0% или скидка 5%','finance food','Что выгоднее: рассрочка 0% или скидка 5% при оплате сразу.',[{id:'c24_price',label:'Цена товара (₽)',ph:'50000'},{id:'c24_months',label:'Срок рассрочки (мес.)',ph:'12'}],f=>{const discPrice=f.c24_price*0.95;const monthly=f.c24_price/(f.c24_months||1);return `💳 <b>Рассрочка 0%:</b> ${monthly.toFixed(0)} ₽/мес, всего ${f.c24_price.toLocaleString()} ₽<br>🏷 <b>Скидка 5%:</b> ${discPrice.toLocaleString()} ₽ сразу (экономия ${(f.c24_price*0.05).toLocaleString()} ₽)<br>✅ <b>Выгоднее: ${discPrice<f.c24_price?'скидка':'рассрочка'}</b>`;});
-addCalc('cashback_vs_discount2','Кешбек 5% или скидка 10%','finance food','Сравнение кешбека и скидки в процентах.',[{id:'c25_sum',label:'Сумма покупки (₽)',ph:'20000'},{id:'c25_cb',label:'Кешбек (%)',ph:'5'},{id:'c25_disc',label:'Скидка (%)',ph:'10'}],f=>{const cb=f.c25_sum*f.c25_cb/100;const disc=f.c25_sum*f.c25_disc/100;return `💰 <b>Кешбек ${f.c25_cb}%:</b> ${cb.toLocaleString()} ₽<br>🏷 <b>Скидка ${f.c25_disc}%:</b> ${disc.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${cb>disc?'кешбек':'скидка'}</b>`;});
-addCalc('wholesale_vs_retail','Выгодно ли брать оптом','food','Сравнение оптовой и розничной цены.',[{id:'c26_wholesale',label:'Цена оптом (₽/шт)',ph:'80'},{id:'c26_retail',label:'Цена в розницу (₽/шт)',ph:'120'},{id:'c26_qty',label:'Количество (шт)',ph:'50'}],f=>{const wTotal=f.c26_wholesale*f.c26_qty;const rTotal=f.c26_retail*f.c26_qty;return `📦 <b>Оптом:</b> ${wTotal.toLocaleString()} ₽ (${f.c26_wholesale} ₽/шт)<br>🛒 <b>В розницу:</b> ${rTotal.toLocaleString()} ₽ (${f.c26_retail} ₽/шт)<br>✅ <b>Выгода опта:</b> ${(rTotal-wTotal).toLocaleString()} ₽`;});
-addCalc('stove_compare','Дровяная, газовая или электропечь','home','Стоимость отопления разными способами.',[{id:'c27_wood',label:'Дрова (₽/мес)',ph:'3000'},{id:'c27_gas',label:'Газ (₽/мес)',ph:'2000'},{id:'c27_elec',label:'Электричество (₽/мес)',ph:'4000'}],f=>{const min=Math.min(f.c27_wood,f.c27_gas,f.c27_elec);let best=min===f.c27_wood?'дрова':min===f.c27_gas?'газ':'электричество';return `🪵 <b>Дрова:</b> ${f.c27_wood.toLocaleString()} ₽/мес<br>🔥 <b>Газ:</b> ${f.c27_gas.toLocaleString()} ₽/мес<br>⚡ <b>Электро:</b> ${f.c27_elec.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${best}</b>`;});
-addCalc('grill_vs_mangal','Электрогриль или мангал','home food','Стоимость готовки на электрогриле и мангале.',[{id:'c28_grill',label:'Цена электрогриля (₽)',ph:'8000'},{id:'c28_grillMonth',label:'Электричество (₽/мес)',ph:'300'},{id:'c28_mangal',label:'Цена мангала (₽)',ph:'3000'},{id:'c28_coal',label:'Уголь (₽/мес)',ph:'500'}],f=>{const grill=f.c28_grillMonth;const mangal=f.c28_coal;return `🔌 <b>Электрогриль:</b> ${grill.toFixed(0)} ₽/мес (цена ${f.c28_grill.toLocaleString()} ₽)<br>🔥 <b>Мангал:</b> ${mangal.toFixed(0)} ₽/мес (цена ${f.c28_mangal.toLocaleString()} ₽)<br>✅ <b>Выгоднее по эксплуатации: ${grill<mangal?'электрогриль':'мангал'}</b>`;});
-addCalc('gym_vs_home','Абонемент в зал или домашние тренажёры','home','Зал vs покупка домашних тренажёров.',[{id:'c29_gym',label:'Абонемент (₽/мес)',ph:'3000'},{id:'c29_home',label:'Цена тренажёров (₽)',ph:'40000'},{id:'c29_life',label:'Срок службы (мес.)',ph:'60'}],f=>{const home=f.c29_life>0?f.c29_home/f.c29_life:0;return `🏋️ <b>Зал:</b> ${f.c29_gym.toLocaleString()} ₽/мес<br>🏠 <b>Домашние тренажёры:</b> ${home.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${home<f.c29_gym?'домашние':'зал'}</b>`;});
-addCalc('pizza_vs_delivery','Своя пицца или доставка','food home','Ингредиенты для пиццы vs заказ готовой.',[{id:'c30_ingr',label:'Ингредиенты на пиццу (₽)',ph:'400'},{id:'c30_pizzas',label:'Пицц в месяц (шт)',ph:'8'},{id:'c30_delivery',label:'Доставка пиццы (₽/шт)',ph:'700'}],f=>{const own=f.c30_ingr*f.c30_pizzas;const del=f.c30_delivery*f.c30_pizzas;return `🍕 <b>Своя:</b> ${own.toLocaleString()} ₽/мес<br>🛵 <b>Доставка:</b> ${del.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${own<del?'своя':'доставка'}</b><br>💸 <b>Экономия:</b> ${Math.abs(del-own).toLocaleString()} ₽/мес`;});
-addCalc('new_vs_used_phone','Новый телефон или б/у','tech','Сравнение нового и б/у телефона с учётом срока службы.',[{id:'c31_new',label:'Цена нового (₽)',ph:'80000'},{id:'c31_newLife',label:'Срок нового (мес.)',ph:'36'},{id:'c31_used',label:'Цена б/у (₽)',ph:'40000'},{id:'c31_usedLife',label:'Срок б/у (мес.)',ph:'18'}],f=>{const newM=f.c31_newLife>0?f.c31_new/f.c31_newLife:0;const usedM=f.c31_usedLife>0?f.c31_used/f.c31_usedLife:0;return `📱 <b>Новый:</b> ${newM.toFixed(0)} ₽/мес (${f.c31_new.toLocaleString()} ₽ на ${f.c31_newLife} мес.)<br>📲 <b>Б/у:</b> ${usedM.toFixed(0)} ₽/мес (${f.c31_used.toLocaleString()} ₽ на ${f.c31_usedLife} мес.)<br>✅ <b>Выгоднее: ${newM<usedM?'новый':'б/у'}</b>`;});
-addCalc('powerbank_vs_charge','Повербанк или зарядка на месте','tech','Свой повербанк vs платная зарядка.',[{id:'c32_pb',label:'Цена повербанка (₽)',ph:'2000'},{id:'c32_life',label:'Срок службы (мес.)',ph:'24'},{id:'c32_charge',label:'Зарядка на месте (₽/раз)',ph:'100'},{id:'c32_times',label:'Раз в месяц (шт)',ph:'10'}],f=>{const pbM=f.c32_life>0?f.c32_pb/f.c32_life:0;const chargeM=f.c32_charge*f.c32_times;return `🔋 <b>Повербанк:</b> ${pbM.toFixed(0)} ₽/мес<br>🔌 <b>Зарядка на месте:</b> ${chargeM.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${pbM<chargeM?'повербанк':'зарядка'}</b>`;});
-addCalc('dryer_vs_rack','Машинка для сушки или своя сушилка','home','Сушильная машина vs обычная сушилка для белья.',[{id:'c33_dryer',label:'Цена сушильной машины (₽)',ph:'40000'},{id:'c33_life',label:'Срок службы (мес.)',ph:'84'},{id:'c33_elec',label:'Электричество (₽/мес)',ph:'500'},{id:'c33_rack',label:'Цена сушилки (₽)',ph:'2000'},{id:'c33_rackLife',label:'Срок сушилки (мес.)',ph:'60'}],f=>{const dryerM=f.c33_life>0?(f.c33_dryer/f.c33_life)+f.c33_elec:f.c33_elec;const rackM=f.c33_rackLife>0?f.c33_rack/f.c33_rackLife:0;return `🌀 <b>Сушильная машина:</b> ${dryerM.toFixed(0)} ₽/мес<br>🧺 <b>Сушилка:</b> ${rackM.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${rackM<dryerM?'сушилка':'машина'}</b>`;});
-addCalc('toll_vs_detour','Платный участок или объезд','transport','Платный участок vs объезд с учётом бензина и времени.',[{id:'c34_toll',label:'Стоимость платного участка (₽)',ph:'500'},{id:'c34_tollKm',label:'Км по платному (км)',ph:'100'},{id:'c34_detourKm',label:'Км объезда (км)',ph:'150'},{id:'c34_consumption',label:'Расход (л/100 км)',ph:'8'},{id:'c34_fuel',label:'Цена бензина (₽/л)',ph:'60'}],f=>{const tollFuel=f.c34_tollKm/100*f.c34_consumption*f.c34_fuel;const detourFuel=f.c34_detourKm/100*f.c34_consumption*f.c34_fuel;const tollTotal=f.c34_toll+tollFuel;return `🛣 <b>Платный:</b> ${f.c34_toll.toLocaleString()} ₽ + бензин ${tollFuel.toFixed(0)} ₽ = <b>${tollTotal.toFixed(0)} ₽</b><br>↩️ <b>Объезд:</b> бензин ${detourFuel.toFixed(0)} ₽<br>✅ <b>Выгоднее: ${tollTotal<detourFuel?'платный':'объезд'}</b>`;});
-addCalc('photobook_vs_print','Фотокнига или печатать поштучно','home tech','Фотокнига vs отдельная печать фото.',[{id:'c35_book',label:'Цена фотокниги (₽)',ph:'3000'},{id:'c35_pages',label:'Фото в книге (шт)',ph:'50'},{id:'c35_print',label:'Печать 1 фото (₽)',ph:'20'}],f=>{const printTotal=f.c35_pages*f.c35_print;return `📕 <b>Фотокнига:</b> ${f.c35_book.toLocaleString()} ₽<br>🖨 <b>Печать поштучно:</b> ${printTotal.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${f.c35_book<printTotal?'фотокнига':'печать'}</b>`;});
-addCalc('greenhouse_vs_shop','Собственная теплица или овощи из магазина','home food','Теплица vs покупка овощей.',[{id:'c36_greenhouse',label:'Цена теплицы (₽)',ph:'30000'},{id:'c36_life',label:'Срок службы (лет)',ph:'10'},{id:'c36_seeds',label:'Семена/удобрения (₽/год)',ph:'3000'},{id:'c36_shop',label:'Овощи из магазина (₽/год)',ph:'20000'}],f=>{const ghYear=f.c36_life>0?(f.c36_greenhouse/f.c36_life)+f.c36_seeds:f.c36_seeds;return `🥒 <b>Теплица:</b> ${ghYear.toFixed(0)} ₽/год<br>🛒 <b>Магазин:</b> ${f.c36_shop.toLocaleString()} ₽/год<br>✅ <b>Выгоднее: ${ghYear<f.c36_shop?'теплица':'магазин'}</b>`;});
-addCalc('cash_vs_cashback_card','Наличные или карта с кешбеком','finance','Оплата наличными vs картой с кешбеком.',[{id:'c37_sum',label:'Сумма покупок в месяц (₽)',ph:'30000'},{id:'c37_cb',label:'Кешбек по карте (%)',ph:'5'}],f=>{const cb=f.c37_sum*f.c37_cb/100;return `💵 <b>Наличные:</b> ${f.c37_sum.toLocaleString()} ₽<br>💳 <b>Карта с кешбеком:</b> ${f.c37_sum.toLocaleString()} ₽, вернётся <b>${cb.toLocaleString()} ₽</b><br>✅ <b>Выгоднее: карта</b> (экономия ${cb.toLocaleString()} ₽/мес)`;});
-addCalc('car_trip_vs_train','В отпуск на машине или поезд/самолёт','transport','Поездка на машине vs поезд/самолёт.',[{id:'c38_km',label:'Расстояние (км)',ph:'1500'},{id:'c38_consumption',label:'Расход (л/100 км)',ph:'8'},{id:'c38_fuel',label:'Бензин (₽/л)',ph:'60'},{id:'c38_ticket',label:'Билет на человека (₽)',ph:'5000'},{id:'c38_people',label:'Человек',ph:'4'}],f=>{const carTotal=f.c38_km/100*f.c38_consumption*f.c38_fuel;const trainTotal=f.c38_ticket*f.c38_people;return `🚗 <b>На машине:</b> ${carTotal.toFixed(0)} ₽<br>🚆 <b>Поезд/самолёт:</b> ${trainTotal.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${carTotal<trainTotal?'машина':'поезд/самолёт'}</b>`;});
-addCalc('new_clothes_vs_secondhand','Одежда в магазине или секонд-хенд','food home','Новая одежда vs секонд-хенд.',[{id:'c39_new',label:'Новая одежда (₽/мес)',ph:'5000'},{id:'c39_second',label:'Секонд-хенд (₽/мес)',ph:'2000'}],f=>{return `👕 <b>Магазин:</b> ${f.c39_new.toLocaleString()} ₽/мес<br>🧥 <b>Секонд-хенд:</b> ${f.c39_second.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${f.c39_second<f.c39_new?'секонд-хенд':'магазин'}</b><br>💸 <b>Экономия:</b> ${Math.abs(f.c39_new-f.c39_second).toLocaleString()} ₽/мес`;});
-addCalc('credit_vs_debit_card','Кредитная или дебетовая карта','finance','Сравнение кредитной карты с льготным периодом и дебетовой.',[{id:'c40_sum',label:'Сумма покупок в месяц (₽)',ph:'30000'},{id:'c40_creditCb',label:'Кешбек кредитной (%)',ph:'3'},{id:'c40_debitCb',label:'Кешбек дебетовой (%)',ph:'1'},{id:'c40_grace',label:'Льготный период (мес.)',ph:'2'}],f=>{const creditCb=f.c40_sum*f.c40_creditCb/100;const debitCb=f.c40_sum*f.c40_debitCb/100;return `💳 <b>Кредитная (кешбек ${f.c40_creditCb}%):</b> ${creditCb.toLocaleString()} ₽/мес<br>💳 <b>Дебетовая (кешбек ${f.c40_debitCb}%):</b> ${debitCb.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${creditCb>debitCb?'кредитная':'дебетовая'}</b> (при условии оплаты в льготный период ${f.c40_grace} мес.)`;});
-addCalc('wired_vs_wireless','Проводная или беспроводная зарядка','tech','Стоимость проводной и беспроводной зарядки.',[{id:'c41_wired',label:'Цена проводной (₽)',ph:'500'},{id:'c41_wireless',label:'Цена беспроводной (₽)',ph:'2000'},{id:'c41_life',label:'Срок службы (мес.)',ph:'24'}],f=>{const wiredM=f.c41_life>0?f.c41_wired/f.c41_life:0;const wirelessM=f.c41_life>0?f.c41_wireless/f.c41_life:0;return `🔌 <b>Проводная:</b> ${wiredM.toFixed(1)} ₽/мес (${f.c41_wired} ₽)<br>📡 <b>Беспроводная:</b> ${wirelessM.toFixed(1)} ₽/мес (${f.c41_wireless} ₽)<br>✅ <b>Выгоднее: ${wiredM<wirelessM?'проводная':'беспроводная'}</b>`;});
-addCalc('package_vs_unlimited','Тариф с пакетом данных или безлимитный','tech','Пакетный тариф vs безлимит.',[{id:'c42_package',label:'Пакетный тариф (₽/мес)',ph:'500'},{id:'c42_gb',label:'ГБ в пакете',ph:'20'},{id:'c42_over',label:'Цена сверх пакета (₽/ГБ)',ph:'50'},{id:'c42_use',label:'Реальный расход (ГБ)',ph:'25'},{id:'c42_unlim',label:'Безлимитный тариф (₽/мес)',ph:'900'}],f=>{const over=Math.max(0,f.c42_use-f.c42_gb);const packageTotal=f.c42_package+over*f.c42_over;return `📦 <b>Пакетный:</b> ${packageTotal.toLocaleString()} ₽/мес (сверх пакета ${over} ГБ)<br>♾ <b>Безлимит:</b> ${f.c42_unlim.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${packageTotal<f.c42_unlim?'пакетный':'безлимит'}</b>`;});
-addCalc('bath_vs_shower','Ванна или душ','home','Расход воды и стоимость принятия ванны vs душа.',[{id:'c43_bathL',label:'Литров на ванну',ph:'200'},{id:'c43_showerL',label:'Литров на душ',ph:'50'},{id:'c43_times',label:'Раз в месяц',ph:'30'},{id:'c43_tariff',label:'Тариф воды (₽/м³)',ph:'50'}],f=>{const bathMonth=f.c43_bathL*f.c43_times/1000*f.c43_tariff;const showerMonth=f.c43_showerL*f.c43_times/1000*f.c43_tariff;return `🛁 <b>Ванна:</b> ${bathMonth.toFixed(0)} ₽/мес<br>🚿 <b>Душ:</b> ${showerMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${showerMonth<bathMonth?'душ':'ванна'}</b><br>💸 <b>Экономия:</b> ${Math.abs(bathMonth-showerMonth).toFixed(0)} ₽/мес`;});
-addCalc('oil_service_vs_diy','Замена масла в сервисе или самому','transport','Стоимость замены масла в сервисе vs самостоятельно.',[{id:'c44_service',label:'Замена в сервисе (₽)',ph:'3000'},{id:'c44_oil',label:'Масло и фильтр (₽)',ph:'1500'},{id:'c44_tools',label:'Инструмент (₽)',ph:'2000'},{id:'c44_life',label:'Срок инструмента (мес.)',ph:'36'}],f=>{const diy=f.c44_oil+(f.c44_life>0?f.c44_tools/f.c44_life:0);return `🔧 <b>Сервис:</b> ${f.c44_service.toLocaleString()} ₽<br>🛠 <b>Самому:</b> ${diy.toFixed(0)} ₽<br>✅ <b>Выгоднее: ${diy<f.c44_service?'самому':'сервис'}</b>`;});
-addCalc('streaming_vs_discs','Подписка на стриминг или покупка дисков','tech','Стриминг vs покупка фильмов/музыки на дисках.',[{id:'c45_sub',label:'Подписка (₽/мес)',ph:'500'},{id:'c45_discs',label:'Дисков в месяц (шт)',ph:'2'},{id:'c45_discPrice',label:'Цена диска (₽)',ph:'800'}],f=>{const discsTotal=f.c45_discs*f.c45_discPrice;return `📺 <b>Подписка:</b> ${f.c45_sub.toLocaleString()} ₽/мес<br>💿 <b>Диски:</b> ${discsTotal.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${f.c45_sub<discsTotal?'подписка':'диски'}</b>`;});
-addCalc('save_vs_installment','Накопить или взять в рассрочку','finance','Накопление vs беспроцентная рассрочка с учётом дохода.',[{id:'c46_price',label:'Стоимость (₽)',ph:'60000'},{id:'c46_months',label:'Срок рассрочки (мес.)',ph:'12'}],f=>{const monthly=f.c46_price/(f.c46_months||1);const inc=getIncome();const saveMonths=inc>0?Math.ceil(f.c46_price/(inc*0.25)):'—';return `💳 <b>Рассрочка:</b> ${monthly.toFixed(0)} ₽/мес${inc>0?` (<b>${((monthly/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🐷 <b>Копить (25% дохода):</b> ${saveMonths} мес.<br>✅ <b>Выгоднее: ${inc>0&&saveMonths<=f.c46_months?'копить':'рассрочка'}</b>`;});
-addCalc('refinance_vs_old','Рефинансировка или старая ставка','finance','Переплата по старому кредиту vs рефинансирование.',[{id:'c47_balance',label:'Остаток долга (₽)',ph:'500000'},{id:'c47_oldRate',label:'Старая ставка (%)',ph:'22'},{id:'c47_newRate',label:'Новая ставка (%)',ph:'15'},{id:'c47_months',label:'Остаток срока (мес.)',ph:'24'}],f=>{const oldM=f.c47_balance*(f.c47_oldRate/100/12)/(1-Math.pow(1+f.c47_oldRate/100/12,-f.c47_months));const newM=f.c47_balance*(f.c47_newRate/100/12)/(1-Math.pow(1+f.c47_newRate/100/12,-f.c47_months));const oldTotal=oldM*f.c47_months;const newTotal=newM*f.c47_months;return `🏦 <b>Старая ставка:</b> ${oldM.toFixed(0)} ₽/мес, всего ${oldTotal.toFixed(0)} ₽<br>🏦 <b>Новая ставка:</b> ${newM.toFixed(0)} ₽/мес, всего ${newTotal.toFixed(0)} ₽<br>✅ <b>Выгода рефинансирования:</b> ${(oldTotal-newTotal).toFixed(0)} ₽`;});
-addCalc('repair_vs_new_phone','Ремонт телефона или покупка нового','tech','Ремонт текущего телефона vs покупка нового.',[{id:'c48_repair',label:'Стоимость ремонта (₽)',ph:'5000'},{id:'c48_new',label:'Цена нового (₽)',ph:'30000'},{id:'c48_life',label:'Срок нового (мес.)',ph:'36'}],f=>{const newM=f.c48_life>0?f.c48_new/f.c48_life:0;return `🔧 <b>Ремонт:</b> ${f.c48_repair.toLocaleString()} ₽<br>📱 <b>Новый:</b> ${newM.toFixed(0)} ₽/мес (${f.c48_new.toLocaleString()} ₽)<br>✅ <b>Выгоднее: ${f.c48_repair<newM?'ремонт':'новый'}</b>`;});
-addCalc('water_meter_vs_no','Тариф на воду со счётчиком или без','home','Оплата воды по счётчику или по нормативу.',[{id:'c49_usage',label:'Реальный расход (м³/мес)',ph:'5'},{id:'c49_tariff',label:'Тариф (₽/м³)',ph:'50'},{id:'c49_norm',label:'Норматив (м³/мес)',ph:'8'}],f=>{const meter=f.c49_usage*f.c49_tariff;const noMeter=f.c49_norm*f.c49_tariff;return `📊 <b>Со счётчиком:</b> ${meter.toFixed(0)} ₽/мес<br>📋 <b>Без счётчика:</b> ${noMeter.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${meter<noMeter?'счётчик':'без счётчика'}</b><br>💸 <b>Экономия:</b> ${Math.abs(noMeter-meter).toFixed(0)} ₽/мес`;});
-addCalc('own_boat_vs_rent','Своя лодка или аренда','home','Покупка лодки vs аренда.',[{id:'c50_boat',label:'Цена лодки (₽)',ph:'200000'},{id:'c50_life',label:'Срок службы (лет)',ph:'10'},{id:'c50_service',label:'Обслуживание (₽/год)',ph:'10000'},{id:'c50_rent',label:'Аренда (₽/год)',ph:'30000'}],f=>{const own=f.c50_life>0?(f.c50_boat/f.c50_life)+f.c50_service:f.c50_service;return `🚤 <b>Своя лодка:</b> ${own.toFixed(0)} ₽/год<br>🛶 <b>Аренда:</b> ${f.c50_rent.toLocaleString()} ₽/год<br>✅ <b>Выгоднее: ${own<f.c50_rent?'своя лодка':'аренда'}</b>`;});
-addCalc('own_camera_vs_rent','Своя камера или аренда','tech','Покупка камеры vs аренда.',[{id:'c51_camera',label:'Цена камеры (₽)',ph:'50000'},{id:'c51_life',label:'Срок службы (мес.)',ph:'48'},{id:'c51_rent',label:'Аренда (₽/мес)',ph:'2000'}],f=>{const own=f.c51_life>0?f.c51_camera/f.c51_life:0;return `📷 <b>Своя камера:</b> ${own.toFixed(0)} ₽/мес<br>📸 <b>Аренда:</b> ${f.c51_rent.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${own<f.c51_rent?'своя':'аренда'}</b>`;});
-addCalc('repair_vs_new_thing','Ремонт или новая вещь','home','Ремонт старой вещи vs покупка новой.',[{id:'c52_repair',label:'Ремонт (₽)',ph:'3000'},{id:'c52_new',label:'Новая вещь (₽)',ph:'15000'},{id:'c52_life',label:'Срок новой (мес.)',ph:'36'}],f=>{const newM=f.c52_life>0?f.c52_new/f.c52_life:0;return `🔧 <b>Ремонт:</b> ${f.c52_repair.toLocaleString()} ₽<br>🆕 <b>Новая:</b> ${newM.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${f.c52_repair<newM?'ремонт':'новая'}</b>`;});
-addCalc('cooking_vs_frozen','Готовка самому или замороженные продукты','food home','Своя готовка vs полуфабрикаты.',[{id:'c53_home',label:'Своя готовка (₽/нед)',ph:'3000'},{id:'c53_frozen',label:'Полуфабрикаты (₽/нед)',ph:'4500'}],f=>{const homeMonth=f.c53_home*4.33;const frozenMonth=f.c53_frozen*4.33;return `🍳 <b>Своя готовка:</b> ${homeMonth.toFixed(0)} ₽/мес<br>🧊 <b>Полуфабрикаты:</b> ${frozenMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${homeMonth<frozenMonth?'своя готовка':'полуфабрикаты'}</b>`;});
-addCalc('dacha_vs_hotel','Своя дача или отель/аренда','home','Своя дача vs аренда дома/отеля.',[{id:'c54_dacha',label:'Цена дачи (₽)',ph:'1000000'},{id:'c54_life',label:'Срок службы (лет)',ph:'30'},{id:'c54_service',label:'Обслуживание (₽/год)',ph:'30000'},{id:'c54_hotel',label:'Отель/аренда (₽/год)',ph:'60000'}],f=>{const own=f.c54_life>0?(f.c54_dacha/f.c54_life)+f.c54_service:f.c54_service;return `🏡 <b>Своя дача:</b> ${own.toFixed(0)} ₽/год<br>🏨 <b>Отель/аренда:</b> ${f.c54_hotel.toLocaleString()} ₽/год<br>✅ <b>Выгоднее: ${own<f.c54_hotel?'своя дача':'отель/аренда'}</b>`;});
+    <!-- РЕЖИМ ЧТЕНИЯ -->
+    <div class="reader-overlay" id="readerOverlay">
+        <div class="reader-window" id="readerWindow">
+            <div class="reader-toolbar">
+                <button class="close-reader" onclick="closeReader()">✕ Закрыть</button>
+                <label style="font-size:13px;font-weight:bold;">Шрифт:</label>
+                <select id="readerFont" onchange="applyReaderStyle()">
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="Calibri, sans-serif">Calibri</option>
+                    <option value="Consolas, monospace">Consolas</option>
+                    <option value="'Times New Roman', serif">Times New Roman</option>
+                    <option value="'Courier New', monospace">Courier New</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Verdana, sans-serif">Verdana</option>
+                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                    <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+                    <option value="'Palatino Linotype', serif">Palatino Linotype</option>
+                </select>
+                <label style="font-size:13px;font-weight:bold;">Размер:</label>
+                <input type="number" id="readerSize" min="12" max="30" value="16" style="width:70px;" oninput="applyReaderStyle()">
+                <button onclick="changeFontSize(-1)">A−</button>
+                <button onclick="changeFontSize(1)">A+</button>
+            </div>
+            <div class="reader-search">
+                <input type="text" id="readerSearch" placeholder="🔍 Поиск по тексту..." oninput="searchInBook()">
+                <span class="search-count" id="searchCount"></span>
+                <button onclick="clearSearch()">Сброс</button>
+            </div>
+            <h2 class="reader-title" id="readerTitle"></h2>
+            <p class="reader-author" id="readerAuthor"></p>
+            <div class="reader-disclaimer" id="readerDisclaimer"></div>
+            <div class="reader-text" id="readerText"></div>
+        </div>
+    </div>
 
 
-function renderCards() {
-    const grid = document.getElementById('cardsGrid');
-    if (!grid) {
-        console.error("Элемент cardsGrid не найден!");
-        return;
-    }
-    grid.innerHTML = CALCS.map(c => `<div class="topic-card" data-cat="${c.cat}" onclick="openCalc('${c.type}')"><span class="badge-ready">Работает</span> ${c.title}</div>`).join('');
-    if (typeof filterCards === 'function') filterCards();
-}
-function openCalc(type){const calc=CALCS.find(c=>c.type===type);if(!calc)return;const modal=document.getElementById('calcModal');document.getElementById('modalTitle').textContent=calc.title;document.getElementById('modalDesc').textContent=calc.desc;const body=document.getElementById('modalBody');body.innerHTML=calc.fields.map(f=>`<div class="form-group"><label>${f.label}:</label><input type="number" id="${f.id}" placeholder="${f.ph}" ${f.value?`value="${f.value}"`:''} oninput="runCalc('${calc.type}')"></div>`).join('')+`<div class="calc-result" id="calcRes">Заполните поля выше...</div>`;modal.dataset.activeCalc=type;modal.classList.add('open');}
-function runCalc(type){const calc=CALCS.find(c=>c.type===type);if(!calc)return;const f={};calc.fields.forEach(field=>{const el=document.getElementById(field.id);f[field.id]=el?(parseFloat(el.value)||0):0;});const res=document.getElementById('calcRes');if(res)res.innerHTML=calc.calc(f);}
-function triggerCalculation(type){runCalc(type);}
-function closeModal(){document.getElementById('calcModal').classList.remove('open');}
-function closeModalOutside(e){if(e.target.id==='calcModal')closeModal();}
+    <script>
+        let currentCategory = 'all';
+        let photoData = null;
+        let isMortgageMode = false;
 
 
-window.addEventListener('load',()=>{loadProfile();renderBooks();renderCards();});
-</script>
+        /* ===== ПРОФИЛЬ ===== */
+        function renderAvatar(fio) {
+            const prev = document.getElementById('avatarPreview');
+            const rm = document.getElementById('removePhoto');
+            if (!prev) return;
+            if (photoData) {
+                prev.innerHTML = `<img src="${photoData}">`;
+                rm.style.display = 'inline-block';
+            } else {
+                const init = fio ? fio.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join('') : 'Фото';
+                prev.innerHTML = `<span>${init}</span>`;
+                rm.style.display = 'none';
+            }
+        }
+        function loadProfile() {
+            const p = JSON.parse(localStorage.getItem('finGramProfile') || '{}');
+            if (p.fio) document.getElementById('pfFio').value = p.fio;
+            if (p.income) document.getElementById('userIncome').value = p.income;
+            if (p.city) document.getElementById('pfCity').value = p.city;
+            if (p.goal) document.getElementById('pfGoal').value = p.goal;
+            if (p.months) document.getElementById('pfMonths').value = p.months;
+            if (p.saved) document.getElementById('pfSaved').value = p.saved;
+            photoData = p.photo || null;
+            renderAvatar(p.fio);
+            const status = document.getElementById('incomeStatus');
+            if (Object.keys(p).length > 0) {
+                status.style.color = '#16a34a';
+                status.textContent = p.income > 0 ? `✓ Данные сохранены (доход: ${Number(p.income).toLocaleString()} ₽)` : '✓ Данные сохранены';
+            } else {
+                status.style.color = '#888';
+                status.textContent = 'Данные не сохранены';
+            }
+        }
+        function saveIncome() {
+            const val = parseFloat(document.getElementById('userIncome').value) || 0;
+            const status = document.getElementById('incomeStatus');
+            const p = {
+                fio: document.getElementById('pfFio').value.trim(),
+                income: val,
+                city: document.getElementById('pfCity').value.trim(),
+                goal: +document.getElementById('pfGoal').value || 0,
+                months: +document.getElementById('pfMonths').value || 0,
+                saved: +document.getElementById('pfSaved').value || 0,
+                photo: photoData
+            };
+            localStorage.setItem('finGramProfile', JSON.stringify(p));
+            if (val > 0) localStorage.setItem('userIncome', val);
+            else localStorage.removeItem('userIncome');
+            status.style.color = '#16a34a';
+            status.textContent = '✓ Данные сохранены';
+            const active = document.getElementById('calcModal').dataset.activeCalc;
+            if (active && active !== 'soon') triggerCalculation(active);
+            clearTimeout(window._st);
+            window._st = setTimeout(() => {
+                status.textContent = val > 0 ? `✓ Данные сохранены (доход: ${val.toLocaleString()} ₽)` : '✓ Данные сохранены';
+            }, 2000);
+        }
+        function autoSaveProfile() {
+            const p = {
+                fio: document.getElementById('pfFio').value.trim(),
+                income: +document.getElementById('userIncome').value || 0,
+                city: document.getElementById('pfCity').value.trim(),
+                goal: +document.getElementById('pfGoal').value || 0,
+                months: +document.getElementById('pfMonths').value || 0,
+                saved: +document.getElementById('pfSaved').value || 0,
+                photo: photoData
+            };
+            localStorage.setItem('finGramProfile', JSON.stringify(p));
+            if (p.income > 0) localStorage.setItem('userIncome', p.income);
+            else localStorage.removeItem('userIncome');
+            const status = document.getElementById('incomeStatus');
+            status.style.color = '#16a34a';
+            status.textContent = '✓ Данные сохранены';
+        }
+        function getIncome() {
+            return parseFloat(localStorage.getItem('userIncome')) || 0;
+        }
+        ['pfFio','pfCity','pfGoal','pfMonths','pfSaved','userIncome'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', autoSaveProfile);
+        });
+        document.getElementById('pfFio').addEventListener('input', e => renderAvatar(e.target.value));
+        document.getElementById('removePhoto').addEventListener('click', () => {
+            photoData = null;
+            renderAvatar(document.getElementById('pfFio').value);
+            autoSaveProfile();
+        });
+        function toggleProfile() {
+            const content = document.getElementById('profileContent');
+            const widget = document.getElementById('profileWidget');
+            const btn = document.getElementById('toggleProfileBtn');
+            content.classList.toggle('collapsed');
+            widget.classList.toggle('collapsed-widget');
+            if (content.classList.contains('collapsed')) {
+                btn.innerHTML = '👤';
+            } else {
+                btn.innerHTML = '✕ Свернуть';
+            }
+        }
+
+
+        /* ===== КРОППЕР ===== */
+        let cropState = { img: null, scale: 1, minScale: 1, x: 0, y: 0, stageSize: 0, dragging: false, startX: 0, startY: 0, imgX: 0, imgY: 0 };
+        const cropModal = document.getElementById('cropModal');
+        const cropStage = document.getElementById('cropStage');
+        const cropImage = document.getElementById('cropImage');
+        const cropZoom  = document.getElementById('cropZoom');
+        document.getElementById('photoInput').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => openCrop(ev.target.result);
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        });
+        function openCrop(src) {
+            cropModal.style.display = 'flex';
+            cropImage.onload = () => {
+                cropState.img = cropImage;
+                cropState.stageSize = cropStage.clientWidth;
+                const cover = Math.max(cropState.stageSize / cropImage.naturalWidth, cropState.stageSize / cropImage.naturalHeight);
+                cropState.minScale = cover;
+                cropState.scale = cover;
+                cropState.x = (cropState.stageSize - cropImage.naturalWidth * cover) / 2;
+                cropState.y = (cropState.stageSize - cropImage.naturalHeight * cover) / 2;
+                cropZoom.min = cover.toFixed(2);
+                cropZoom.max = (cover * 3).toFixed(2);
+                cropZoom.value = cover;
+                applyCropTransform();
+            };
+            cropImage.src = src;
+        }
+        function applyCropTransform() {
+            const w = cropState.img.naturalWidth  * cropState.scale;
+            const h = cropState.img.naturalHeight * cropState.scale;
+            cropImage.style.width  = w + 'px';
+            cropImage.style.height = h + 'px';
+            cropImage.style.transform = `translate(${cropState.x}px, ${cropState.y}px)`;
+        }
+        cropZoom.addEventListener('input', e => {
+            const newScale = parseFloat(e.target.value);
+            const stage = cropState.stageSize;
+            const cx = stage / 2, cy = stage / 2;
+            cropState.x = cx - ((cx - cropState.x) * newScale) / cropState.scale;
+            cropState.y = cy - ((cy - cropState.y) * newScale) / cropState.scale;
+            cropState.scale = newScale;
+            clampCropPosition();
+            applyCropTransform();
+        });
+        function clampCropPosition() {
+            const stage = cropState.stageSize;
+            const w = cropState.img.naturalWidth  * cropState.scale;
+            const h = cropState.img.naturalHeight * cropState.scale;
+            cropState.x = Math.min(0, Math.max(stage - w, cropState.x));
+            cropState.y = Math.min(0, Math.max(stage - h, cropState.y));
+        }
+        function startDrag(e) {
+            e.preventDefault();
+            cropState.dragging = true;
+            const p = e.touches ? e.touches[0] : e;
+            cropState.startX = p.clientX; cropState.startY = p.clientY;
+            cropState.imgX = cropState.x; cropState.imgY = cropState.y;
+        }
+        function moveDrag(e) {
+            if (!cropState.dragging) return;
+            const p = e.touches ? e.touches[0] : e;
+            cropState.x = cropState.imgX + (p.clientX - cropState.startX);
+            cropState.y = cropState.imgY + (p.clientY - cropState.startY);
+            clampCropPosition();
+            applyCropTransform();
+        }
+        function endDrag() { cropState.dragging = false; }
+        cropStage.addEventListener('mousedown', startDrag);
+        cropStage.addEventListener('touchstart', startDrag, {passive:false});
+        window.addEventListener('mousemove', moveDrag);
+        window.addEventListener('touchmove', moveDrag, {passive:false});
+        window.addEventListener('mouseup', endDrag);
+        window.addEventListener('touchend', endDrag);
+        cropStage.addEventListener('wheel', e => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.05 : 0.05;
+            const newScale = Math.min(parseFloat(cropZoom.max), Math.max(parseFloat(cropZoom.min), cropState.scale + delta));
+            cropZoom.value = newScale;
+            cropZoom.dispatchEvent(new Event('input'));
+        }, {passive:false});
+        document.getElementById('cropApply').addEventListener('click', () => {
+            const size = 300;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const sw = cropState.stageSize / cropState.scale;
+            const sh = cropState.stageSize / cropState.scale;
+            const sx = -cropState.x / cropState.scale;
+            const sy = -cropState.y / cropState.scale;
+            ctx.drawImage(cropState.img, sx, sy, sw, sh, 0, 0, size, size);
+            photoData = canvas.toDataURL('image/jpeg', 0.85);
+            renderAvatar(document.getElementById('pfFio').value);
+            autoSaveProfile();
+            closeCrop();
+        });
+        document.getElementById('cropCancel').addEventListener('click', closeCrop);
+        function closeCrop() { cropModal.style.display = 'none'; cropImage.src = ''; }
+
+
+        /* ===== ТАБЫ И ПОИСК ===== */
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+        }
+        function setCategory(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterCards();
+        }
+        function filterCards() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.topic-card');
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const cats = card.dataset.cat || '';
+                const cardId = card.getAttribute('onclick');
+                let tagsStr = '';
+                if (cardId) {
+                    const match = cardId.match(/'(.+?)'/);
+                    if (match) {
+                        const calcType = match[1];
+                        const calcObj = CALCS.find(c => c.type === calcType);
+                        if (calcObj && calcObj.tags) tagsStr = calcObj.tags.join(' ').toLowerCase();
+                    }
+                }
+                const matchesSearch = text.includes(q) || tagsStr.includes(q);
+                const matchesCat = (currentCategory === 'all') || cats.includes(currentCategory);
+                card.style.display = (matchesSearch && matchesCat) ? 'flex' : 'none';
+            });
+        }
+
+
+        /* ===== КНИГИ ===== */
+        const BOOKS = [
+            {type:'book', id:'tarasova', title:'Сам себе финансист', author:'Анастасия Тарасова', color:'#3b82f6', emoji:'💰', desc:'Как ставить цели, управлять расходами и создавать подушку безопасности без аскезы.', links:{litres:'https://www.litres.ru/book/anastasiya-tarasova/sam-sebe-finansist-kak-tratit-s-umom-i-kopit-pravilno-27824920/', mybook:'https://mybook.ru/search/?q=Сам%20себе%20финансист%20Тарасова'}, paragraphs:['Главная идея: финансы — это не про запреты, а про управление. Начните с аудита — запишите доходы и расходы за месяц.','Цель должна быть конкретной: не «хочу накопить», а «500 000 ₽ на машину к декабрю 2026». Под каждую цель — отдельный счёт.','Подушка безопасности — 3–6 месячных расходов на отдельном счёте с быстрым доступом. Это защита от долгов.','Крупные покупки планируются за 6–12 месяцев: отдельная цель и фиксированная сумма каждый месяц.','Регулярность важнее размера: 10% с каждой зарплаты автоматически эффективнее, чем крупная сумма раз в год.']},
+            {type:'book', id:'lebedev', title:'Деньги делают деньги', author:'Дмитрий Лебедев', color:'#16a34a', emoji:'📈', desc:'Практическое руководство: налоги, брокеры, банковские продукты и построение системы.', links:{litres:'https://www.litres.ru/book/dmitriy-lebedev-22887/dengi-delaut-dengi-ot-zarplaty-do-finansovoy-svobody-53832749/', mybook:'https://mybook.ru/search/?q=Деньги%20делают%20деньги%20Лебедев'}, paragraphs:['Финансовая свобода — это контроль, а не миллионы. Первый шаг — оптимизация бюджета: убрать лишние подписки, пересмотреть тарифы.','Российские инструменты: вклады, ИИС, брокерские счета, ОФЗ. Сначала понять инструмент, потом инвестировать.','Резервный фонд — приоритет перед инвестициями. Без подушки на 3–6 месяцев рискованные активы опасны.','Диверсификация: не всё в одну акцию или банк. Распределяйте между разными классами активов.','Инвестиции — марафон. Регулярные вложения на длинном горизонте дают результат за счёт сложного процента.']},
+            {type:'book', id:'savenok', title:'Ваши деньги должны работать', author:'Владимир Савенок', color:'#f59e0b', emoji:'🏦', desc:'Консервативные стратегии, управление рисками и диверсификация.', links:{litres:'https://www.litres.ru/book/vladimir-savenok/vashi-dengi-dolzhny-rabotat-rukovodstvo-po-razumnomu-inve-183193/', mybook:'https://mybook.ru/search/?q=Ваши%20деньги%20должны%20работать%20Савенок'}, paragraphs:['Определите цели и сроки: краткосрочные — вклады, среднесрочные — облигации, долгосрочные — акции и фонды.','Риск и доходность связаны: выше потенциальная доходность — выше вероятность потерь. Не вкладывайте последние деньги.','Диверсификация — распределение между классами активов, валютами и сроками. Это снижает зависимость портфеля от одного рынка.','Ребалансировка раз в год фиксирует прибыль и поддерживает пропорции портфеля.','Главный вывод: деньги должны работать под контролем. Дисциплина важнее «секретной» стратегии.']},
+            {type:'book', id:'markov', title:'Хулиномика', author:'Алексей Марков', color:'#dc2626', emoji:'🎓', desc:'Сложные вещи простым языком: инфляция, центробанки, фондовый рынок.', links:{litres:'https://www.litres.ru/book/aleksey-markov-12132/hulinomika-huliganskaya-ekonomika-finansovye-rynki-dl-25578317/', mybook:'https://mybook.ru/search/?q=Хулиномика%20Марков'}, paragraphs:['Книга объясняет макроэкономику: инфляция, ключевая ставка, роль центробанков. Понимание помогает принимать решения осознанно.','Деньги обесцениваются. Хранить всё в наличных — проигрышная стратегия на длинном горизонте.','Фондовый рынок — не казино, а механизм перераспределения капитала. Долгосрочный инвестор имеет преимущество.','Психология: страх, жадность и стадное чувство толкают покупать на пике и продавать на дне.','Финансовая грамотность — база. Понимая экономику, проще не паниковать и строить долгосрочную стратегию.']},
+            {type:'article', id:'buffett', title:'Уоррен Баффет: Правила инвестирования', author:'Уоррен Баффет (конспект)', color:'#047857', emoji:'🎩', desc:'Главные принципы самого известного инвестора: дисциплина, долгий горизонт и покупка того, что понимаешь.', links:{litres:'https://www.litres.ru/book/dzheremi-miller/pravila-investirovaniya-uorrena-baffetta-23789575/', mybook:'https://mybook.ru/search/?q=Правила%20инвестирования%20Уоррена%20Баффетта'}, paragraphs:['Правило №1: никогда не теряйте деньги. Правило №2: не забывайте правило №1. Баффет считает защиту капитала важнее погони за сверхприбылью.','Инвестируйте только в то, что вы понимаете. Если вы не можете объяснить бизнес компании простыми словами, не покупайте её акции.','Рынок — это инструмент для перекладывания денег от нетерпеливых к терпеливым. Долгосрочный горизонт (10+ лет) сглаживает кризисы.','Лучшая инвестиция — в себя: образование, навыки и здоровье дают самую высокую доходность.','Не пытайтесь предсказать рынок. Покупайте качественные компании и держите их, пока бизнес остается сильным.']},
+            {type:'article', id:'musk', title:'Илон Маск: Предпринимательство и риск', author:'Илон Маск (конспект)', color:'#1d4ed8', emoji:'🚀', desc:'Как мыслить масштабно, управлять рисками и строить бизнес на стыке технологий и финансов.', links:{litres:'https://www.litres.ru/audiobook/dzhessika-isto/ilon-mask-ego-slovami-69446674/', mybook:'https://mybook.ru/search/?q=Илон%20Маск%20его%20словами'}, paragraphs:['Мыслите с нуля (first principles). Не копируйте конкурентов — разбирайте задачу на базовые физические или экономические элементы и стройте решение заново.','Риск должен быть просчитан. Маск не призывает к безрассудству: он инвестирует в то, где видит инженерную и экономическую целесообразность.','Скорость важнее идеальности. Быстрый запуск продукта и обратная связь от рынка дают больше, чем годы разработки в закрытом режиме.','Кризис — это возможность. Когда другие сокращают расходы, сильные компании могут захватывать рынок и нанимать лучших.','Личный пример и погружение в детали: лидер должен разбираться в продукте лучше всех, иначе команда теряет фокус.']},
+            {type:'article', id:'kahneman', title:'Даниэль Канеман: Психология денег', author:'Даниэль Канеман (конспект)', color:'#7c3aed', emoji:'🧠', desc:'Нобелевский лауреат о том, как эмоции и когнитивные искажения мешают нам принимать финансовые решения.', links:{litres:'https://www.litres.ru/book/daniel-kaneman/dumay-medlenno-reshay-bystro-6444517/', mybook:'https://mybook.ru/search/?q=Думай%20медленно%20решай%20быстро%20Канеман'}, paragraphs:['Люди не рациональны. Мы принимаем решения на основе эмоций, стадного чувства и «быстрых» эвристик, а не холодного расчёта.','Потеря ощущается сильнее, чем выигрыш (avoidance of loss). Поэтому инвесторы часто держат убыточные активы в надежде «отыграться».','Эффект владения: мы переоцениваем то, что уже имеем. Это мешает продавать плохие активы и менять неудачные стратегии.','Избегайте импульсивных решений. Пауза и письменный план снижают влияние эмоций на бюджет и инвестиции.','Финансовый успех — это не только математика, но и умение управлять собой и своими реакциями на новости.']},
+            {type:'article', id:'dalio', title:'Рэй Далио: Принципы и макроэкономика', author:'Рэй Далио (конспект)', color:'#b45309', emoji:'🌍', desc:'Основатель Bridgewater о циклах экономики, диверсификации и системном подходе к деньгам.', links:{litres:'https://www.litres.ru/book/ray-dalio/principy-zhizn-i-rabota-36628165/', mybook:'https://mybook.ru/search/?q=Принципы%20Рэй%20Далио'}, paragraphs:['Экономика — это машина из циклов: кредитные, процентные, инфляционные. Понимание цикла помогает не паниковать в кризис и не эйфорить на пике.','Диверсификация — единственная бесплатная страховка. Никогда не ставьте всё на один актив, даже если он кажется идеальным.','Принципы важнее интуиции. Запишите свои правила (например, «не покупать на эмоциях»), и следуйте им, когда рынок штормит.','Боль и ошибки — это обратная связь. Далио советует анализировать неудачи и превращать их в правила, а не прятать.','Долгосрочный успех — это система: бюджет, резерв, регулярные инвестиции и контроль рисков.']},
+            {type:'article', id:'drucker', title:'Питер Друкер: Эффективный менеджмент', author:'Питер Друкер (конспект)', color:'#0369a1', emoji:'📊', desc:'Отец современного менеджмента о целях, эффективности и роли знания в экономике.', links:{litres:'https://www.litres.ru/audiobook/smart-reading/kluchevye-idei-knigi-effektivnyy-rukovoditel-piter-druker-51984838/', mybook:'https://mybook.ru/search/?q=Эффективный%20руководитель%20Питер%20Друкер'}, paragraphs:['Управление по целям (MBO): менеджер и сотрудник должны совместно ставить конкретные измеримые цели, а не просто «работать хорошо».','Эффективность — это делать правильные вещи, а результативность — делать вещи правильно. Друкер призывал фокусироваться на первом.','Работник знаний — главный актив современной компании. Его нельзя «контролировать», им нужно управлять через ответственность и автономию.','Простота — ключевой принцип. Сложные системы и правила убивают гибкость и мешают компании реагировать на изменения.','Бизнес существует для создания клиента. Маркетинг и инновации — две главные функции, всё остальное — затраты.']},
+            {type:'article', id:'graham', title:'Бенджамин Грэм: Разумный инвестор', author:'Бенджамин Грэм (конспект)', color:'#15803d', emoji:'📚', desc:'Учитель Уоррена Баффета о безопасности, марже и разнице между инвестицией и спекуляцией.', links:{litres:'https://www.litres.ru/book/bendzhamin-grem/razumnyy-investor-polnoe-rukovodstvo-po-stoimostnomu-inves-8647268/', mybook:'https://mybook.ru/search/?q=Разумный%20инвестор%20Грэм'}, paragraphs:['Инвестиция — это операция, основанная на тщательном анализе, безопасности основной суммы и адекватной доходности. Всё остальное — спекуляция.','«Мистер Рынок» — это маниакально-депрессивный партнёр, который каждый день предлагает купить или продать. Не позволяйте его настроению управлять вами.','Маржа безопасности: покупайте только тогда, когда цена значительно ниже внутренней стоимости. Это защита от ошибок и кризисов.','Диверсификация — простой способ снизить риск. Не кладите все яйца в одну корзину, даже если корзина кажется надёжной.','Инвестор должен быть дисциплинированным и эмоционально устойчивым. Интеллект помогает, но характер важнее.']},
+            {type:'article', id:'munger', title:'Чарли Мангер: Здравый смысл и дисциплина', author:'Чарли Мангер (конспект)', color:'#b91c1c', emoji:'🧩', desc:'Партнёр Баффета о ментальных моделях, терпении и избегании глупости.', links:{litres:'https://www.litres.ru/book/dzhanet-lau/charli-manger-principy-i-uroki-esche-odnogo-velichayshego-inve-73775258/', mybook:'https://mybook.ru/search/?q=Чарли%20Мангер%20принципы'}, paragraphs:['Ментальные модели: используйте знания из разных дисциплин (психология, экономика, физика), чтобы принимать решения, а не зацикливайтесь на одной области.','Избегайте глупости, а не пытайтесь быть гением. Убрать очевидные ошибки проще, чем найти гениальную идею.','Терпение — оружие инвестора. Большую часть времени нужно ничего не делать и ждать, когда появится действительно хорошая возможность.','Инверсия: думайте о том, что может пойти не так, а не только о том, как всё будет хорошо. Это спасает от катастроф.','Честность и репутация — главный капитал. Мангер говорил, что не взял бы бизнес, который требует быть нечестным, даже за большие деньги.']},
+            {type:'article', id:'taleb', title:'Нассим Талеб: Чёрные лебеди и антихрупкость', author:'Нассим Талеб (конспект)', color:'#4f46e5', emoji:'🦢', desc:'О том, как непредсказуемые события меняют мир и как извлекать из них пользу.', links:{litres:'https://www.litres.ru/book/nassim-nikolas-taleb/antihrupkost-kak-izvlech-vygodu-iz-haosa-6564681/', mybook:'https://mybook.ru/search/?q=Антихрупкость%20Талеб'}, paragraphs:['Чёрный лебедь — событие, которое невозможно предсказать, но оно имеет огромные последствия. Кризисы 2008 и пандемия — примеры.','Мы склонны недооценивать риски редких событий. Финансовые модели часто предполагают «нормальное» распределение, но реальность тяжелее.','Антихрупкость: некоторые системы выигрывают от стресса и неопределённости. Личные финансы можно сделать антихрупкими через резервы и диверсификацию.','Стратегия «штанги»: большая часть капитала в максимально безопасных активах + малая доля в очень рискованных, но с огромным потенциалом. Середина — самая уязвимая.','Не пытайтесь предсказать будущее. Готовьтесь к разным сценариям и сохраняйте возможность действовать, когда другие в панике.']},
+            {type:'article', id:'bogle', title:'Джон Богл: Индексное инвестирование', author:'Джон Богл (конспект)', color:'#0d9488', emoji:'📈', desc:'Основатель Vanguard о том, почему простые индексные фонды побеждают активных управляющих.', links:{litres:'https://pda-pro.litres.ru/book/dzhon-k-bogl/derzhites-kursa-kak-osnovatel-vanguard-sovershil-indeksnuu-re-68461018/', mybook:'https://mybook.ru/search/?q=Джон%20Богл%20индексное%20инвестирование'}, paragraphs:['Издержки имеют значение. Высокие комиссии фондов «съедают» значительную часть доходности на длинном горизонте.','Индексный фонд покупает весь рынок и держит его. Это просто, дёшево и в долгосрочной перспективе обгоняет большинство активных фондов.','Не пытайтесь обыграть рынок. Профессиональные управляющие в среднем не делают этого после вычета комиссий.','Дисциплина важнее мастерства. Регулярные покупки индексного фонда (усреднение) снижают влияние волатильности.','Инвестируйте на десятилетия и не смотрите на ежедневные колебания. Время на рынке важнее времени входа.']},
+            {type:'article', id:'ford', title:'Генри Форд: Бережливость и производство', author:'Генри Форд (конспект)', color:'#78350f', emoji:'⚙️', desc:'Основатель Ford Motor о снижении издержек, эффективности и справедливой оплате.', links:{litres:'https://biblio.litres.ru/audiobook/genri-ford/genri-ford-moya-zhizn-moi-dostizheniya-67621448/', mybook:'https://mybook.ru/search/?q=Генри%20Форд%20моя%20жизнь%20мои%20достижения'}, paragraphs:['Снижение издержек — не самоцель, а способ сделать продукт доступным для большего числа людей. Форд снижал цену Model T, повышая зарплаты рабочим.','Стандартизация и конвейер: простота и повторяемость снижают затраты и повышают качество. Сложные процессы дороже и медленнее.','Платите достаточно, чтобы работник мог купить продукт, который он производит. Это создаёт внутренний рынок и снижает текучесть.','Не берите кредиты на роскошь и не тратьте на то, что не приносит дохода. Бережливость в бизнесе — это не скупость, а фокус на главном.','Инновации должны быть практичными. Идея, которую нельзя реализовать массово и дёшево, остаётся игрушкой.']}
+        ];
+
+
+        function renderBooks() {
+            const grid = document.getElementById('booksGrid');
+            grid.innerHTML = BOOKS.map(b => `
+                <div class="book-card">
+                    <div class="book-cover" style="background:${b.color};">${b.emoji}</div>
+                    <div class="book-info">
+                        <div class="book-badge">${b.type === 'book' ? '📚 Книга' : '📄 Статья'}</div>
+                        <div class="book-title">${b.title}</div>
+                        <div class="book-author">${b.author}</div>
+                        <div class="book-desc">${b.desc}</div>
+                        <div class="book-links">
+                            ${b.links.litres ? `<a href="${b.links.litres}" target="_blank" class="store-btn litres">Литрес</a>` : ''}
+                            ${b.links.mybook ? `<a href="${b.links.mybook}" target="_blank" class="store-btn mybook">MyBook</a>` : ''}
+                        </div>
+                        <button class="read-btn" onclick="openReader('${b.id}')">📖 Читать конспект</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+
+        let currentBook = null;
+        function openReader(bookId) {
+            const book = BOOKS.find(b => b.id === bookId);
+            if (!book) return;
+            currentBook = book;
+            document.getElementById('readerTitle').textContent = book.title;
+            document.getElementById('readerAuthor').textContent = book.author;
+            document.getElementById('readerDisclaimer').innerHTML = '<b>⚠️ Внимание:</b> это сокращённый конспект (около 5 абзацев), созданный в образовательных целях. Из-за авторских прав полный текст книги здесь не размещён. Конспект передаёт ключевые идеи, но не заменяет чтение оригинала.';
+            document.getElementById('readerText').innerHTML = book.paragraphs.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('readerSearch').value = '';
+            document.getElementById('searchCount').textContent = '';
+            document.getElementById('readerOverlay').classList.add('open');
+            document.body.style.overflow = 'hidden';
+            applyReaderStyle();
+        }
+        function closeReader() {
+            document.getElementById('readerOverlay').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function applyReaderStyle() {
+            const font = document.getElementById('readerFont').value;
+            const size = document.getElementById('readerSize').value;
+            const textEl = document.getElementById('readerText');
+            textEl.style.fontFamily = font;
+            document.querySelectorAll('#readerText p').forEach(p => {
+                p.style.fontFamily = font;
+                p.style.fontSize = size + 'px';
+            });
+        }
+        function changeFontSize(delta) {
+            const input = document.getElementById('readerSize');
+            let v = parseInt(input.value) || 16;
+            v = Math.min(30, Math.max(12, v + delta));
+            input.value = v;
+            applyReaderStyle();
+        }
+        function searchInBook() {
+            if (!currentBook) return;
+            const query = document.getElementById('readerSearch').value.trim();
+            const textEl = document.getElementById('readerText');
+            const countEl = document.getElementById('searchCount');
+            textEl.innerHTML = currentBook.paragraphs.map(p => `<p>${p}</p>`).join('');
+            if (!query) { countEl.textContent = ''; return; }
+            const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(escaped, 'gi');
+            let total = 0;
+            textEl.querySelectorAll('p').forEach(p => {
+                const original = p.innerHTML;
+                const replaced = original.replace(regex, match => {
+                    total++;
+                    return `<mark>${match}</mark>`;
+                });
+                p.innerHTML = replaced;
+            });
+            countEl.textContent = total > 0 ? `Найдено: ${total}` : 'Не найдено';
+            applyReaderStyle();
+        }
+        function clearSearch() {
+            document.getElementById('readerSearch').value = '';
+            document.getElementById('searchCount').textContent = '';
+            if (currentBook) {
+                document.getElementById('readerText').innerHTML = currentBook.paragraphs.map(p => `<p>${p}</p>`).join('');
+                applyReaderStyle();
+            }
+        }
+
+
+        /* ===== КАЛЬКУЛЯТОРЫ ===== */
+        const CALCS = [];
+        function addCalc(type, title, cat, desc, fields, calc, tags = []) {
+            CALCS.push({type, title, cat, desc, fields, calc, tags});
+        }
+        
+        // 1. Рассрочка или скидка
+        addCalc('installment_vs_discount','Рассрочка или скидка','finance food tech','Сравните покупку со скидкой сразу и беспроцентную рассрочку с учётом вашего дохода.',[{id:'c1_price',label:'Цена товара без скидки (₽)',ph:'40000'},{id:'c1_disc',label:'Скидка при оплате сразу (%)',ph:'10'},{id:'c1_months',label:'Срок рассрочки (месяцев)',ph:'6'}],f=>{if(f.c1_price<=0)return 'Введите цену товара.';const discPrice=f.c1_price*(1-f.c1_disc/100);const saved=f.c1_price-discPrice;const monthly=f.c1_price/(f.c1_months||1);const inc=getIncome();let note=inc>0?`<br>📊 <b>С учётом дохода (${inc.toLocaleString()} ₽):</b> рассрочка — <b>${((monthly/inc)*100).toFixed(1)}%</b> дохода, покупка сразу — <b>${((discPrice/inc)*100).toFixed(0)}%</b>.`:`<br>💡 <i>Укажите доход в профиле.</i>`;return `✅ <b>Выгоднее по деньгам:</b> купить сразу за <b>${discPrice.toLocaleString()} ₽</b> (экономия <b>${saved.toLocaleString()} ₽</b>).<br>💳 <b>В рассрочку:</b> по <b>${Math.round(monthly).toLocaleString()} ₽/мес.</b> в течение ${f.c1_months} мес.${note}`;},['скидка','рассрочка','кредит','покупка']);
+        
+        // 2. Кешбек или скидка
+        addCalc('cashback_vs_discount','Кешбек или скидка','finance food','Что принесёт больше выгоды: возврат баллами/рублями или прямая скидка.',[{id:'c2_sum',label:'Сумма покупки (₽)',ph:'15000'},{id:'c2_cb',label:'Процент кешбека по карте (%)',ph:'7'},{id:'c2_disc',label:'Прямая скидка продавца (₽)',ph:'900'}],f=>{if(f.c2_sum<=0)return 'Введите сумму покупки.';const cbRub=f.c2_sum*(f.c2_cb/100);const diff=Math.abs(cbRub-f.c2_disc);let v=cbRub>f.c2_disc?`🏆 <b>Выгоднее кешбек!</b> Вернётся <b>${cbRub.toLocaleString()} ₽</b> (на <b>${diff.toLocaleString()} ₽</b> больше скидки).`:f.c2_disc>cbRub?`🏆 <b>Выгоднее скидка!</b> Экономия <b>${f.c2_disc.toLocaleString()} ₽</b> сразу (на <b>${diff.toLocaleString()} ₽</b> больше кешбека).`:`⚖️ <b>Одинаково:</b> оба варианта дают <b>${cbRub.toLocaleString()} ₽</b>.`;const inc=getIncome();return v+(inc>0?`<br>💼 Чек — <b>${((f.c2_sum/inc)*100).toFixed(1)}%</b> дохода.`:'');},['карта','кешбек','скидка','банк']);
+        
+        // 3. Абонемент в зал или разовые занятия
+        addCalc('gym_vs_single','Абонемент в зал или разовые занятия','home','Точка окупаемости абонемента и нагрузка на месячный бюджет.',[{id:'c3_single',label:'Цена разового занятия (₽)',ph:'650'},{id:'c3_pass',label:'Цена абонемента на месяц (₽)',ph:'3800'},{id:'c3_visits',label:'Тренировок в месяц (шт)',ph:'8'}],f=>{if(f.c3_single<=0||f.c3_pass<=0||f.c3_visits<=0)return 'Заполните все поля.';const singleTotal=f.c3_single*f.c3_visits;const minVisits=Math.ceil(f.c3_pass/f.c3_single);const actual=Math.min(singleTotal,f.c3_pass);const v=singleTotal>f.c3_pass?`✅ <b>Абонемент выгоднее!</b> Разово — ${singleTotal.toLocaleString()} ₽ вместо ${f.c3_pass.toLocaleString()} ₽ (экономия <b>${(singleTotal-f.c3_pass).toLocaleString()} ₽</b>).`:`✅ <b>Разовые выгоднее!</b> Потратите ${singleTotal.toLocaleString()} ₽, абонемент окупится от <b>${minVisits} раз</b> в месяц.`;const inc=getIncome();return v+(inc>0?`<br>💰 Спорт — <b>${((actual/inc)*100).toFixed(1)}%</b> дохода.`:'');},['спорт','зал','фитнес','тренировки']);
+        
+        // 4. Накопить или взять кредит
+        addCalc('save_vs_credit','Накопить или взять кредит','finance tech transport','Сколько копить исходя из дохода и сколько переплатите банку.',[{id:'c4_price',label:'Стоимость покупки (₽)',ph:'90000'},{id:'c4_rate',label:'Ставка по кредиту (% годовых)',ph:'22'},{id:'c4_months',label:'Срок кредита (месяцев)',ph:'12'}],f=>{if(f.c4_price<=0)return 'Введите стоимость покупки.';const mRate=f.c4_rate/100/12;const months=f.c4_months||1;let monthly=f.c4_price/months;if(mRate>0)monthly=f.c4_price*(mRate*Math.pow(1+mRate,months))/(Math.pow(1+mRate,months)-1);const overpay=monthly*months-f.c4_price;const inc=getIncome();let savePart='';if(inc>0){const comfortable=inc*0.25;const monthsToSave=Math.ceil(f.c4_price/comfortable);savePart=`<br>⏳ <b>Если копить:</b> 25% дохода (<b>${comfortable.toLocaleString()} ₽/мес.</b>) → <b>${monthsToSave} мес.</b> (кредит — <b>${((monthly/inc)*100).toFixed(1)}%</b> зарплаты).`;}else savePart=`<br>⚠️ <i>Укажите доход в профиле.</i>`;return `🏦 <b>В кредит на ${months} мес.:</b> платёж <b>${Math.round(monthly).toLocaleString()} ₽/мес.</b>, переплата — <b>${Math.round(overpay).toLocaleString()} ₽</b>.${savePart}`;},['копить','кредит','банк','накопления']);
+        
+        // 5. Деньги в копилке или вклад
+        addCalc('piggy_vs_deposit','Деньги в копилке или вклад','finance','Сравнение хранения наличных дома (с инфляцией) и банковского вклада.',[{id:'c5_sum',label:'Сумма сбережений (₽)',ph:'100000'},{id:'c5_rate',label:'Ставка по вкладу (% годовых)',ph:'18',value:'18'},{id:'c5_months',label:'Срок хранения (месяцев)',ph:'12',value:'12'}],f=>{if(f.c5_sum<=0)return 'Введите сумму сбережений.';const months=f.c5_months||1;const bankTotal=f.c5_sum*Math.pow(1+(f.c5_rate/100)/12,months);const profit=bankTotal-f.c5_sum;const realPower=f.c5_sum/Math.pow(1+0.075/12,months);const inflLoss=f.c5_sum-realPower;return `🏦 <b>Вклад под ${f.c5_rate}%:</b> через ${months} мес. — <b>${Math.round(bankTotal).toLocaleString()} ₽</b> (прибыль <b>+${Math.round(profit).toLocaleString()} ₽</b>).<br>🏠 <b>Копилка:</b> ${f.c5_sum.toLocaleString()} ₽, но инфляция (~7.5%) снизит реальную ценность на <b>-${Math.round(inflLoss).toLocaleString()} ₽</b>.`;},['вклад','банк','копилка','сбережения','проценты']);
+        
+        // 6. Доставка или магазин
+        addCalc('delivery_vs_store','Доставка или магазин','food','Сравните заказ продуктов с доставкой и поход в магазин с учётом времени.',[{id:'c10_store',label:'Сумма заказа в магазине (₽)',ph:'3000'},{id:'c10_markup',label:'Наценка доставки (%)',ph:'15'},{id:'c10_fee',label:'Стоимость доставки (₽)',ph:'200'},{id:'c10_hours',label:'Время на поход (часов)',ph:'1.5'}],f=>{if(f.c10_store<=0)return 'Введите сумму заказа.';const delivery=f.c10_store*(1+f.c10_markup/100)+f.c10_fee;const inc=getIncome();const timeCost=inc>0?(inc/160)*f.c10_hours:0;const storeTotal=f.c10_store+timeCost;return `🛒 <b>Магазин:</b> ${f.c10_store.toLocaleString()} ₽${timeCost?` + время ≈ ${timeCost.toFixed(0)} ₽`:''} = <b>${storeTotal.toFixed(0)} ₽</b><br>🚚 <b>Доставка:</b> <b>${delivery.toFixed(0)} ₽</b><br>✅ <b>Выгоднее: ${storeTotal<delivery?'магазин':'доставка'}</b>`;},['доставка','магазин','продукты','супермаркет','еда']);
+        
+        // 7. Машина в кредит или купить сразу
+        addCalc('car_credit_vs_cash','Машина в кредит или купить сразу','transport','Переплата по автокредиту и накопление на машину.',[{id:'c11_price',label:'Цена машины (₽)',ph:'1500000'},{id:'c11_down',label:'Первый взнос (₽)',ph:'300000'},{id:'c11_rate',label:'Ставка (% годовых)',ph:'18'},{id:'c11_months',label:'Срок (месяцев)',ph:'60'}],f=>{if(f.c11_price<=0||f.c11_months<=0)return 'Введите цену и срок.';const body=f.c11_price-f.c11_down;const r=f.c11_rate/100/12;const monthly=r>0?body*r/(1-Math.pow(1+r,-f.c11_months)):body/f.c11_months;const total=monthly*f.c11_months+f.c11_down;const overpay=total-f.c11_price;const inc=getIncome();return `💳 <b>Кредит:</b> ${Math.round(monthly).toLocaleString()} ₽/мес${inc>0?` (<b>${((monthly/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>💰 <b>Всего:</b> ${Math.round(total).toLocaleString()} ₽<br>⚠️ <b>Переплата:</b> ${Math.round(overpay).toLocaleString()} ₽`;},['машина','авто','кредит','тачка','автокредит']);
+        
+        // 8. LED лампы или обычные
+        addCalc('led_vs_regular','LED лампы или обычные','home tech','За сколько окупятся LED-лампы по сравнению с лампами накаливания.',[{id:'c12_led_price',label:'Цена LED-лампы (₽)',ph:'300'},{id:'c12_led_w',label:'Мощность LED (Вт)',ph:'9'},{id:'c12_inc_price',label:'Цена обычной (₽)',ph:'50'},{id:'c12_inc_w',label:'Мощность обычной (Вт)',ph:'60'},{id:'c12_hours',label:'Часов в день',ph:'4'},{id:'c12_tariff',label:'Тариф (₽/кВт·ч)',ph:'5'}],f=>{if(!f.c12_led_w||!f.c12_inc_w||!f.c12_hours||!f.c12_tariff)return 'Заполните все поля.';const led=f.c12_led_price+(f.c12_led_w*f.c12_hours*365/1000)*f.c12_tariff;const inc=f.c12_inc_price+(f.c12_inc_w*f.c12_hours*365/1000)*f.c12_tariff;const save=inc-led;const payback=save>0?(f.c12_led_price/(save/365)).toFixed(0):'—';return `💡 <b>LED за год:</b> ${led.toFixed(0)} ₽<br>🔆 <b>Обычная за год:</b> ${inc.toFixed(0)} ₽<br>✅ <b>Экономия:</b> ${save.toFixed(0)} ₽/год<br>⏱ <b>Окупаемость:</b> ${payback} дн.`;},['лампы','свет','электричество','энергия','ремонт']);
+        
+        // 9. Такси или каршеринг
+        addCalc('taxi_vs_carsharing','Такси или каршеринг','transport','Стоимость поездок на такси и каршеринге.',[{id:'c13_trips',label:'Поездок в месяц',ph:'20'},{id:'c13_taxi',label:'Средняя цена такси (₽)',ph:'400'},{id:'c13_car_min',label:'Каршеринг за минуту (₽)',ph:'10'},{id:'c13_minutes',label:'Длительность поездки (мин)',ph:'25'}],f=>{const taxiTotal=f.c13_trips*f.c13_taxi;const carTotal=f.c13_trips*f.c13_car_min*f.c13_minutes;const inc=getIncome();return `🚕 <b>Такси:</b> ${taxiTotal.toLocaleString()} ₽/мес${inc>0?` (<b>${((taxiTotal/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🚗 <b>Каршеринг:</b> ${carTotal.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${taxiTotal<carTotal?'такси':'каршеринг'}</b>`;},['такси','каршеринг','поездки','транспорт']);
+        
+        // 10. Своя еда или доставка
+        addCalc('own_food_vs_delivery','Своя еда или доставка','food home','Домашняя еда vs заказ готовой еды.',[{id:'c14_grocery',label:'Продукты на неделю (₽)',ph:'5000'},{id:'c14_orders',label:'Заказов в неделю (шт)',ph:'5'},{id:'c14_check',label:'Средний чек доставки (₽)',ph:'800'}],f=>{const own=f.c14_grocery*4.33;const del=f.c14_orders*f.c14_check*4.33;const inc=getIncome();return `🍳 <b>Своя еда:</b> ${own.toFixed(0)} ₽/мес${inc>0?` (<b>${((own/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🛵 <b>Доставка:</b> ${del.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${own<del?'своя еда':'доставка'}</b><br>💸 <b>Экономия:</b> ${Math.abs(del-own).toFixed(0)} ₽/мес`;},['еда','доставка','готовка','продукты']);
+        
+        // 11. Свой ПК или облачный гейминг
+        addCalc('own_pc_vs_cloud','Свой ПК или облачный гейминг','tech','Собрать ПК или платить за облако.',[{id:'c15_pc',label:'Цена ПК (₽)',ph:'80000'},{id:'c15_life',label:'Срок службы (мес.)',ph:'48'},{id:'c15_power',label:'Электричество (₽/мес)',ph:'300'},{id:'c15_cloud',label:'Подписка на облако (₽/мес)',ph:'1500'}],f=>{const pcMonthly=f.c15_life>0?(f.c15_pc/f.c15_life)+f.c15_power:0;const diff=f.c15_cloud-pcMonthly;const payback=diff>0&&pcMonthly>0?(f.c15_pc/diff).toFixed(0):'—';const inc=getIncome();return `🖥 <b>Свой ПК:</b> ${pcMonthly.toFixed(0)} ₽/мес${inc>0?` (<b>${((pcMonthly/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>☁️ <b>Облако:</b> ${f.c15_cloud.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${pcMonthly<f.c15_cloud?'свой ПК':'облако'}</b><br>⏱ <b>Окупаемость ПК:</b> ${payback} мес.`;},['пк','компьютер','гейминг','облако','игры']);
+        
+        // 12. Своя кофемашина или кофе с собой
+        addCalc('coffee_machine_vs_cup','Своя кофемашина или кофе с собой','home food','Расходы на кофемашину и покупку кофе вне дома.',[{id:'c16_machine',label:'Цена кофемашины (₽)',ph:'20000'},{id:'c16_beans',label:'Зерно на чашку (₽)',ph:'30'},{id:'c16_cups',label:'Чашек в день',ph:'2'},{id:'c16_cup',label:'Цена кофе с собой (₽)',ph:'200'}],f=>{const own=f.c16_cups*30*f.c16_beans;const cup=f.c16_cups*30*f.c16_cup;const diff=cup-own;const payback=diff>0?(f.c16_machine/diff).toFixed(0):'—';const inc=getIncome();return `☕ <b>Своя:</b> ${own.toFixed(0)} ₽/мес${inc>0?` (<b>${((own/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🥤 <b>С собой:</b> ${cup.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${own<cup?'своя':'с собой'}</b><br>⏱ <b>Окупаемость:</b> ${payback} мес.`;},['кофе','кофемашина','напитки']);
+        
+        // 13. Своя вода или фильтр
+        addCalc('water_filter_vs_bottles','Своя вода или фильтр','home food','Бутилированная вода vs фильтр.',[{id:'c17_filter',label:'Цена фильтра (₽)',ph:'5000'},{id:'c17_cart',label:'Смена картриджа (₽)',ph:'800'},{id:'c17_cartMonths',label:'Смена раз в (мес.)',ph:'3'},{id:'c17_bottles',label:'Бутылок в месяц (шт)',ph:'20'},{id:'c17_bottlePrice',label:'Цена бутылки (₽)',ph:'50'}],f=>{const filterMonth=f.c17_cartMonths>0?f.c17_cart/f.c17_cartMonths:0;const bottleMonth=f.c17_bottles*f.c17_bottlePrice;const diff=bottleMonth-filterMonth;const payback=diff>0&&f.c17_filter>0?(f.c17_filter/diff).toFixed(0):'—';const inc=getIncome();return `🚰 <b>Фильтр:</b> ${filterMonth.toFixed(0)} ₽/мес${inc>0?` (<b>${((filterMonth/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>💧 <b>Бутылки:</b> ${bottleMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${filterMonth<bottleMonth?'фильтр':'бутылки'}</b><br>⏱ <b>Окупаемость фильтра:</b> ${payback} мес.`;},['вода','фильтр','бутылки','питьевая']);
+        
+        // 14. Своя книга или электронная
+        addCalc('own_book_vs_ebook','Своя книга или электронная','tech home','Бумажные книги vs электронные + читалка.',[{id:'c18_paper',label:'Цена бумажной (₽)',ph:'800'},{id:'c18_books',label:'Книг в месяц (шт)',ph:'2'},{id:'c18_ebook',label:'Цена электронной (₽)',ph:'200'},{id:'c18_reader',label:'Цена читалки (₽)',ph:'12000'}],f=>{const paper=f.c18_paper*f.c18_books;const ebook=f.c18_ebook*f.c18_books;const diff=paper-ebook;const payback=diff>0&&f.c18_reader>0?(f.c18_reader/diff).toFixed(0):'—';const inc=getIncome();return `📖 <b>Бумажные:</b> ${paper.toFixed(0)} ₽/мес${inc>0?` (<b>${((paper/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>📱 <b>Электронные:</b> ${ebook.toFixed(0)} ₽/мес + читалка ${f.c18_reader.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${ebook<paper?'электронные':'бумажные'}</b><br>⏱ <b>Окупаемость читалки:</b> ${payback} мес.`;},['книги','чтение','литература']);
+        
+        // 15. Общественный транспорт или самокат/велосипед
+        addCalc('public_transport_vs_bike','Общественный транспорт или самокат/велосипед','transport','Проездной vs покупка/износ самоката или велосипеда.',[{id:'c19_pass',label:'Проездной на месяц (₽)',ph:'2500'},{id:'c19_bike',label:'Цена самоката/велосипеда (₽)',ph:'30000'},{id:'c19_life',label:'Срок службы (мес.)',ph:'36'},{id:'c19_service',label:'Обслуживание (₽/мес)',ph:'300'}],f=>{const bikeMonth=f.c19_life>0?(f.c19_bike/f.c19_life)+f.c19_service:f.c19_service;const diff=f.c19_pass-bikeMonth;const payback=diff>0&&f.c19_bike>0?(f.c19_bike/diff).toFixed(0):'—';const inc=getIncome();return `🚌 <b>Проездной:</b> ${f.c19_pass.toLocaleString()} ₽/мес${inc>0?` (<b>${((f.c19_pass/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🛴 <b>Самокат/велосипед:</b> ${bikeMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${bikeMonth<f.c19_pass?'самокат/велосипед':'транспорт'}</b><br>⏱ <b>Окупаемость:</b> ${payback} мес.`;},['транспорт','самокат','велосипед','проездной']);
+        
+        // 16. КУПИТЬ ЖИЛЬЕ ИЛИ ВЗЯТЬ В АРЕНДУ (ИСПРАВЛЕНО: без ипотеки)
+        addCalc('buy_vs_rent','Купить жилье или взять в аренду','home finance','Сравнение покупки жилья за наличные и аренды с учётом роста цен.',[{id:'c20_price',label:'Цена квартиры (₽)',ph:'8000000'},{id:'c20_years',label:'Срок сравнения (лет)',ph:'10'},{id:'c20_rent',label:'Аренда похожей квартиры (₽/мес)',ph:'40000'}],f=>{
+            if (f.c20_price <= 0 || f.c20_years <= 0) return 'Введите цену и срок.';
+            const months = f.c20_years * 12;
+            const rentTotal = f.c20_rent * months;
+            return `🏠 <b>Покупка:</b> ${f.c20_price.toLocaleString()} ₽ сразу.<br>🏢 <b>Аренда:</b> ${f.c20_rent.toLocaleString()} ₽/мес, за ${f.c20_years} лет — <b>${Math.round(rentTotal).toLocaleString()} ₽</b>.<br>✅ <b>По деньгам выгоднее: ${rentTotal < f.c20_price ? 'аренда' : 'покупка'}</b> (без учёта роста цен на недвижимость).`;
+        },['дом','недвижимость','квартира','аренда','жилье']);
+        
+        // 17. КУПИТЬ ЖИЛЬЕ ИЛИ ИПОТЕКА (ИСПРАВЛЕНО)
+        addCalc('buy_vs_mortgage','Купить жилье или ипотека','home finance','Сравнение покупки квартиры за наличные и в ипотеку.',[{id:'c55_price',label:'Цена квартиры (₽)',ph:'8000000'},{id:'c55_cash',label:'Есть наличными (₽)',ph:'8000000'},{id:'c55_down',label:'Первый взнос (₽)',ph:'2000000'},{id:'c55_rate',label:'Ставка по ипотеке (%)',ph:'12'},{id:'c55_years',label:'Срок ипотеки (лет)',ph:'20'}],f=>{
+            const body = f.c55_price - f.c55_down;
+            const months = f.c55_years * 12;
+            const r = f.c55_rate / 100 / 12;
+            const monthly = r > 0 ? body * r / (1 - Math.pow(1 + r, -months)) : body / months;
+            const totalCredit = monthly * months + f.c55_down;
+            const overpay = totalCredit - f.c55_price;
+            if (f.c55_cash >= f.c55_price) {
+                return `✅ <b>У вас хватает наличных на квартиру!</b> Покупка сразу обойдется в <b>${f.c55_price.toLocaleString()} ₽</b> без переплат.<br>🏦 <b>Если брать ипотеку:</b> платёж ${Math.round(monthly).toLocaleString()} ₽/мес, итоговая переплата банку <b>${Math.round(overpay).toLocaleString()} ₽</b>.`;
+            } else {
+                return `🏦 <b>В ипотеку:</b> платёж <b>${Math.round(monthly).toLocaleString()} ₽/мес.</b> на ${months} мес. Переплата банку составит <b>${Math.round(overpay).toLocaleString()} ₽</b>.<br>💰 <b>Наличными:</b> не хватает <b>${(f.c55_price - f.c55_cash).toLocaleString()} ₽</b>.`;
+            }
+        },['ипотека','квартира','жилье','дом','кредит','недвижимость']);
+        
+        // 18. Общественный транспорт или такси
+        addCalc('public_vs_taxi','Общественный транспорт или такси','transport','Проездной vs ежедневное такси.',[{id:'c21_pass',label:'Проездной (₽/мес)',ph:'2500'},{id:'c21_taxi',label:'Такси в день (₽)',ph:'300'},{id:'c21_days',label:'Дней в месяц',ph:'22'}],f=>{const taxiMonth=f.c21_taxi*f.c21_days;return `🚌 <b>Проездной:</b> ${f.c21_pass.toLocaleString()} ₽/мес<br>🚕 <b>Такси:</b> ${taxiMonth.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${f.c21_pass<taxiMonth?'транспорт':'такси'}</b><br>💸 <b>Разница:</b> ${Math.abs(taxiMonth-f.c21_pass).toLocaleString()} ₽/мес`;},['такси','транспорт','проездной']);
+        
+        // 19. Бензин или электромобиль
+        addCalc('petrol_vs_electric','Бензин или электромобиль','transport','Стоимость топлива/электричества на 100 км.',[{id:'c22_km',label:'Пробег в месяц (км)',ph:'1500'},{id:'c22_petrol',label:'Расход бензина (л/100 км)',ph:'8'},{id:'c22_price',label:'Цена бензина (₽/л)',ph:'60'},{id:'c22_elec',label:'Расход электро (кВт·ч/100 км)',ph:'15'},{id:'c22_tariff',label:'Тариф (₽/кВт·ч)',ph:'5'}],f=>{const petrolMonth=f.c22_km/100*f.c22_petrol*f.c22_price;const elecMonth=f.c22_km/100*f.c22_elec*f.c22_tariff;return `⛽ <b>Бензин:</b> ${petrolMonth.toFixed(0)} ₽/мес<br>⚡ <b>Электро:</b> ${elecMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${elecMonth<petrolMonth?'электромобиль':'бензин'}</b><br>💸 <b>Экономия:</b> ${Math.abs(petrolMonth-elecMonth).toFixed(0)} ₽/мес`;},['машина','авто','бензин','электричество','топливо']);
+        
+        // 20. Стиральная машина или химчистка
+        addCalc('washer_vs_dryclean','Стиральная машина или химчистка','home','Своя стирка vs химчистка.',[{id:'c23_washer',label:'Цена машинки (₽)',ph:'30000'},{id:'c23_life',label:'Срок службы (мес.)',ph:'84'},{id:'c23_powder',label:'Порошок/вода (₽/мес)',ph:'500'},{id:'c23_dry',label:'Химчистка (₽/мес)',ph:'2000'}],f=>{const own=f.c23_life>0?(f.c23_washer/f.c23_life)+f.c23_powder:f.c23_powder;return `🧺 <b>Своя машинка:</b> ${own.toFixed(0)} ₽/мес<br>👔 <b>Химчистка:</b> ${f.c23_dry.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${own<f.c23_dry?'своя машинка':'химчистка'}</b>`;},['стирка','химчистка','одежда','быт']);
+        
+        // 21. Рассрочка 0% или скидка 5%
+        addCalc('rassrochka_vs_skidka2','Рассрочка 0% или скидка 5%','finance food','Что выгоднее: рассрочка 0% или скидка 5% при оплате сразу.',[{id:'c24_price',label:'Цена товара (₽)',ph:'50000'},{id:'c24_months',label:'Срок рассрочки (мес.)',ph:'12'}],f=>{const discPrice=f.c24_price*0.95;const monthly=f.c24_price/(f.c24_months||1);return `💳 <b>Рассрочка 0%:</b> ${monthly.toFixed(0)} ₽/мес, всего ${f.c24_price.toLocaleString()} ₽<br>🏷 <b>Скидка 5%:</b> ${discPrice.toLocaleString()} ₽ сразу (экономия ${(f.c24_price*0.05).toLocaleString()} ₽)<br>✅ <b>Выгоднее: ${discPrice<f.c24_price?'скидка':'рассрочка'}</b>`;},['скидка','рассрочка','кредит']);
+        
+        // 22. Кешбек 5% или скидка 10%
+        addCalc('cashback_vs_discount2','Кешбек 5% или скидка 10%','finance food','Сравнение кешбека и скидки в процентах.',[{id:'c25_sum',label:'Сумма покупки (₽)',ph:'20000'},{id:'c25_cb',label:'Кешбек (%)',ph:'5'},{id:'c25_disc',label:'Скидка (%)',ph:'10'}],f=>{const cb=f.c25_sum*f.c25_cb/100;const disc=f.c25_sum*f.c25_disc/100;return `💰 <b>Кешбек ${f.c25_cb}%:</b> ${cb.toLocaleString()} ₽<br>🏷 <b>Скидка ${f.c25_disc}%:</b> ${disc.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${cb>disc?'кешбек':'скидка'}</b>`;},['кешбек','скидка','карта']);
+        
+        // 23. Выгодно ли брать оптом
+        addCalc('wholesale_vs_retail','Выгодно ли брать оптом','food','Сравнение оптовой и розничной цены.',[{id:'c26_wholesale',label:'Цена оптом (₽/шт)',ph:'80'},{id:'c26_retail',label:'Цена в розницу (₽/шт)',ph:'120'},{id:'c26_qty',label:'Количество (шт)',ph:'50'}],f=>{const wTotal=f.c26_wholesale*f.c26_qty;const rTotal=f.c26_retail*f.c26_qty;return `📦 <b>Оптом:</b> ${wTotal.toLocaleString()} ₽ (${f.c26_wholesale} ₽/шт)<br>🛒 <b>В розницу:</b> ${rTotal.toLocaleString()} ₽ (${f.c26_retail} ₽/шт)<br>✅ <b>Выгода опта:</b> ${(rTotal-wTotal).toLocaleString()} ₽`;},['опт','розница','покупки']);
+        
+        // 24. Дровяная, газовая или электропечь
+        addCalc('stove_compare','Дровяная, газовая или электропечь','home','Стоимость отопления разными способами.',[{id:'c27_wood',label:'Дрова (₽/мес)',ph:'3000'},{id:'c27_gas',label:'Газ (₽/мес)',ph:'2000'},{id:'c27_elec',label:'Электричество (₽/мес)',ph:'4000'}],f=>{const min=Math.min(f.c27_wood,f.c27_gas,f.c27_elec);let best=min===f.c27_wood?'дрова':min===f.c27_gas?'газ':'электричество';return `🪵 <b>Дрова:</b> ${f.c27_wood.toLocaleString()} ₽/мес<br>🔥 <b>Газ:</b> ${f.c27_gas.toLocaleString()} ₽/мес<br>⚡ <b>Электро:</b> ${f.c27_elec.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${best}</b>`;},['отопление','дом','печь','газ','дрова']);
+        
+        // 25. Электрогриль или мангал
+        addCalc('grill_vs_mangal','Электрогриль или мангал','home food','Стоимость готовки на электрогриле и мангале.',[{id:'c28_grill',label:'Цена электрогриля (₽)',ph:'8000'},{id:'c28_grillMonth',label:'Электричество (₽/мес)',ph:'300'},{id:'c28_mangal',label:'Цена мангала (₽)',ph:'3000'},{id:'c28_coal',label:'Уголь (₽/мес)',ph:'500'}],f=>{const grill=f.c28_grillMonth;const mangal=f.c28_coal;return `🔌 <b>Электрогриль:</b> ${grill.toFixed(0)} ₽/мес (цена ${f.c28_grill.toLocaleString()} ₽)<br>🔥 <b>Мангал:</b> ${mangal.toFixed(0)} ₽/мес (цена ${f.c28_mangal.toLocaleString()} ₽)<br>✅ <b>Выгоднее по эксплуатации: ${grill<mangal?'электрогриль':'мангал'}</b>`;},['гриль','мангал','готовка','дача']);
+        
+        // 26. Абонемент в зал или домашние тренажёры
+        addCalc('gym_vs_home','Абонемент в зал или домашние тренажёры','home','Зал vs покупка домашних тренажёров.',[{id:'c29_gym',label:'Абонемент (₽/мес)',ph:'3000'},{id:'c29_home',label:'Цена тренажёров (₽)',ph:'40000'},{id:'c29_life',label:'Срок службы (мес.)',ph:'60'}],f=>{const home=f.c29_life>0?f.c29_home/f.c29_life:0;return `🏋️ <b>Зал:</b> ${f.c29_gym.toLocaleString()} ₽/мес<br>🏠 <b>Домашние тренажёры:</b> ${home.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${home<f.c29_gym?'домашние':'зал'}</b>`;},['спорт','зал','тренажеры','фитнес']);
+        
+        // 27. Своя пицца или доставка
+        addCalc('pizza_vs_delivery','Своя пицца или доставка','food home','Ингредиенты для пиццы vs заказ готовой.',[{id:'c30_ingr',label:'Ингредиенты на пиццу (₽)',ph:'400'},{id:'c30_pizzas',label:'Пицц в месяц (шт)',ph:'8'},{id:'c30_delivery',label:'Доставка пиццы (₽/шт)',ph:'700'}],f=>{const own=f.c30_ingr*f.c30_pizzas;const del=f.c30_delivery*f.c30_pizzas;return `🍕 <b>Своя:</b> ${own.toLocaleString()} ₽/мес<br>🛵 <b>Доставка:</b> ${del.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${own<del?'своя':'доставка'}</b><br>💸 <b>Экономия:</b> ${Math.abs(del-own).toLocaleString()} ₽/мес`;},['пицца','доставка','еда']);
+        
+        // 28. Новый телефон или б/у
+        addCalc('new_vs_used_phone','Новый телефон или б/у','tech','Сравнение нового и б/у телефона с учётом срока службы.',[{id:'c31_new',label:'Цена нового (₽)',ph:'80000'},{id:'c31_newLife',label:'Срок нового (мес.)',ph:'36'},{id:'c31_used',label:'Цена б/у (₽)',ph:'40000'},{id:'c31_usedLife',label:'Срок б/у (мес.)',ph:'18'}],f=>{const newM=f.c31_newLife>0?f.c31_new/f.c31_newLife:0;const usedM=f.c31_usedLife>0?f.c31_used/f.c31_usedLife:0;return `📱 <b>Новый:</b> ${newM.toFixed(0)} ₽/мес (${f.c31_new.toLocaleString()} ₽ на ${f.c31_newLife} мес.)<br>📲 <b>Б/у:</b> ${usedM.toFixed(0)} ₽/мес (${f.c31_used.toLocaleString()} ₽ на ${f.c31_usedLife} мес.)<br>✅ <b>Выгоднее: ${newM<usedM?'новый':'б/у'}</b>`;},['телефон','смартфон','техника']);
+        
+        // 29. Повербанк или зарядка на месте
+        addCalc('powerbank_vs_charge','Повербанк или зарядка на месте','tech','Свой повербанк vs платная зарядка.',[{id:'c32_pb',label:'Цена повербанка (₽)',ph:'2000'},{id:'c32_life',label:'Срок службы (мес.)',ph:'24'},{id:'c32_charge',label:'Зарядка на месте (₽/раз)',ph:'100'},{id:'c32_times',label:'Раз в месяц (шт)',ph:'10'}],f=>{const pbM=f.c32_life>0?f.c32_pb/f.c32_life:0;const chargeM=f.c32_charge*f.c32_times;return `🔋 <b>Повербанк:</b> ${pbM.toFixed(0)} ₽/мес<br>🔌 <b>Зарядка на месте:</b> ${chargeM.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${pbM<chargeM?'повербанк':'зарядка'}</b>`;},['зарядка','повербанк','техника']);
+        
+        // 30. Машинка для сушки или своя сушилка
+        addCalc('dryer_vs_rack','Машинка для сушки или своя сушилка','home','Сушильная машина vs обычная сушилка для белья.',[{id:'c33_dryer',label:'Цена сушильной машины (₽)',ph:'40000'},{id:'c33_life',label:'Срок службы (мес.)',ph:'84'},{id:'c33_elec',label:'Электричество (₽/мес)',ph:'500'},{id:'c33_rack',label:'Цена сушилки (₽)',ph:'2000'},{id:'c33_rackLife',label:'Срок сушилки (мес.)',ph:'60'}],f=>{const dryerM=f.c33_life>0?(f.c33_dryer/f.c33_life)+f.c33_elec:f.c33_elec;const rackM=f.c33_rackLife>0?f.c33_rack/f.c33_rackLife:0;return `🌀 <b>Сушильная машина:</b> ${dryerM.toFixed(0)} ₽/мес<br>🧺 <b>Сушилка:</b> ${rackM.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${rackM<dryerM?'сушилка':'машина'}</b>`;},['сушка','белье','быт','техника']);
+        
+        // 31. Платный участок или объезд
+        addCalc('toll_vs_detour','Платный участок или объезд','transport','Платный участок vs объезд с учётом бензина и времени.',[{id:'c34_toll',label:'Стоимость платного участка (₽)',ph:'500'},{id:'c34_tollKm',label:'Км по платному (км)',ph:'100'},{id:'c34_detourKm',label:'Км объезда (км)',ph:'150'},{id:'c34_consumption',label:'Расход (л/100 км)',ph:'8'},{id:'c34_fuel',label:'Цена бензина (₽/л)',ph:'60'}],f=>{const tollFuel=f.c34_tollKm/100*f.c34_consumption*f.c34_fuel;const detourFuel=f.c34_detourKm/100*f.c34_consumption*f.c34_fuel;const tollTotal=f.c34_toll+tollFuel;return `🛣 <b>Платный:</b> ${f.c34_toll.toLocaleString()} ₽ + бензин ${tollFuel.toFixed(0)} ₽ = <b>${tollTotal.toFixed(0)} ₽</b><br>↩️ <b>Объезд:</b> бензин ${detourFuel.toFixed(0)} ₽<br>✅ <b>Выгоднее: ${tollTotal<detourFuel?'платный':'объезд'}</b>`;},['дорога','бензин','платная дорога','авто']);
+        
+        // 32. Фотокнига или печатать поштучно
+        addCalc('photobook_vs_print','Фотокнига или печатать поштучно','home tech','Фотокнига vs отдельная печать фото.',[{id:'c35_book',label:'Цена фотокниги (₽)',ph:'3000'},{id:'c35_pages',label:'Фото в книге (шт)',ph:'50'},{id:'c35_print',label:'Печать 1 фото (₽)',ph:'20'}],f=>{const printTotal=f.c35_pages*f.c35_print;return `📕 <b>Фотокнига:</b> ${f.c35_book.toLocaleString()} ₽<br>🖨 <b>Печать поштучно:</b> ${printTotal.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${f.c35_book<printTotal?'фотокнига':'печать'}</b>`;},['фото','печать','фотокнига']);
+        
+        // 33. Собственная теплица или овощи из магазина
+        addCalc('greenhouse_vs_shop','Собственная теплица или овощи из магазина','home food','Теплица vs покупка овощей.',[{id:'c36_greenhouse',label:'Цена теплицы (₽)',ph:'30000'},{id:'c36_life',label:'Срок службы (лет)',ph:'10'},{id:'c36_seeds',label:'Семена/удобрения (₽/год)',ph:'3000'},{id:'c36_shop',label:'Овощи из магазина (₽/год)',ph:'20000'}],f=>{const ghYear=f.c36_life>0?(f.c36_greenhouse/f.c36_life)+f.c36_seeds:f.c36_seeds;return `🥒 <b>Теплица:</b> ${ghYear.toFixed(0)} ₽/год<br>🛒 <b>Магазин:</b> ${f.c36_shop.toLocaleString()} ₽/год<br>✅ <b>Выгоднее: ${ghYear<f.c36_shop?'теплица':'магазин'}</b>`;},['теплица','овощи','дача','еда']);
+        
+        // 34. Наличные или карта с кешбеком
+        addCalc('cash_vs_cashback_card','Наличные или карта с кешбеком','finance','Оплата наличными vs картой с кешбеком.',[{id:'c37_sum',label:'Сумма покупок в месяц (₽)',ph:'30000'},{id:'c37_cb',label:'Кешбек по карте (%)',ph:'5'}],f=>{const cb=f.c37_sum*f.c37_cb/100;return `💵 <b>Наличные:</b> ${f.c37_sum.toLocaleString()} ₽<br>💳 <b>Карта с кешбеком:</b> ${f.c37_sum.toLocaleString()} ₽, вернётся <b>${cb.toLocaleString()} ₽</b><br>✅ <b>Выгоднее: карта</b> (экономия ${cb.toLocaleString()} ₽/мес)`;},['карта','кешбек','наличные','банк']);
+        
+        // 35. В отпуск на машине или поезд/самолёт
+        addCalc('car_trip_vs_train','В отпуск на машине или поезд/самолёт','transport','Поездка на машине vs поезд/самолёт.',[{id:'c38_km',label:'Расстояние (км)',ph:'1500'},{id:'c38_consumption',label:'Расход (л/100 км)',ph:'8'},{id:'c38_fuel',label:'Бензин (₽/л)',ph:'60'},{id:'c38_ticket',label:'Билет на человека (₽)',ph:'5000'},{id:'c38_people',label:'Человек',ph:'4'}],f=>{const carTotal=f.c38_km/100*f.c38_consumption*f.c38_fuel;const trainTotal=f.c38_ticket*f.c38_people;return `🚗 <b>На машине:</b> ${carTotal.toFixed(0)} ₽<br>🚆 <b>Поезд/самолёт:</b> ${trainTotal.toLocaleString()} ₽<br>✅ <b>Выгоднее: ${carTotal<trainTotal?'машина':'поезд/самолёт'}</b>`;},['отпуск','поезд','машина','билеты']);
+        
+        // 36. Одежда в магазине или секонд-хенд
+        addCalc('new_clothes_vs_secondhand','Одежда в магазине или секонд-хенд','food home','Новая одежда vs секонд-хенд.',[{id:'c39_new',label:'Новая одежда (₽/мес)',ph:'5000'},{id:'c39_second',label:'Секонд-хенд (₽/мес)',ph:'2000'}],f=>{return `👕 <b>Магазин:</b> ${f.c39_new.toLocaleString()} ₽/мес<br>🧥 <b>Секонд-хенд:</b> ${f.c39_second.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${f.c39_second<f.c39_new?'секонд-хенд':'магазин'}</b><br>💸 <b>Экономия:</b> ${Math.abs(f.c39_new-f.c39_second).toLocaleString()} ₽/мес`;},['одежда','секонд-хенд','шоппинг']);
+        
+        // 37. Кредитная или дебетовая карта
+        addCalc('credit_vs_debit_card','Кредитная или дебетовая карта','finance','Сравнение кредитной карты с льготным периодом и дебетовой.',[{id:'c40_sum',label:'Сумма покупок в месяц (₽)',ph:'30000'},{id:'c40_creditCb',label:'Кешбек кредитной (%)',ph:'3'},{id:'c40_debitCb',label:'Кешбек дебетовой (%)',ph:'1'},{id:'c40_grace',label:'Льготный период (мес.)',ph:'2'}],f=>{const creditCb=f.c40_sum*f.c40_creditCb/100;const debitCb=f.c40_sum*f.c40_debitCb/100;return `💳 <b>Кредитная (кешбек ${f.c40_creditCb}%):</b> ${creditCb.toLocaleString()} ₽/мес<br>💳 <b>Дебетовая (кешбек ${f.c40_debitCb}%):</b> ${debitCb.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${creditCb>debitCb?'кредитная':'дебетовая'}</b> (при условии оплаты в льготный период ${f.c40_grace} мес.)`;},['карта','кредит','банк','кешбек']);
+        
+        // 38. Проводная или беспроводная зарядка
+        addCalc('wired_vs_wireless','Проводная или беспроводная зарядка','tech','Стоимость проводной и беспроводной зарядки.',[{id:'c41_wired',label:'Цена проводной (₽)',ph:'500'},{id:'c41_wireless',label:'Цена беспроводной (₽)',ph:'2000'},{id:'c41_life',label:'Срок службы (мес.)',ph:'24'}],f=>{const wiredM=f.c41_life>0?f.c41_wired/f.c41_life:0;const wirelessM=f.c41_life>0?f.c41_wireless/f.c41_life:0;return `🔌 <b>Проводная:</b> ${wiredM.toFixed(1)} ₽/мес (${f.c41_wired} ₽)<br>📡 <b>Беспроводная:</b> ${wirelessM.toFixed(1)} ₽/мес (${f.c41_wireless} ₽)<br>✅ <b>Выгоднее: ${wiredM<wirelessM?'проводная':'беспроводная'}</b>`;},['зарядка','техника','телефон']);
+        
+        // 39. Тариф с пакетом данных или безлимитный
+        addCalc('package_vs_unlimited','Тариф с пакетом данных или безлимитный','tech','Пакетный тариф vs безлимит.',[{id:'c42_package',label:'Пакетный тариф (₽/мес)',ph:'500'},{id:'c42_gb',label:'ГБ в пакете',ph:'20'},{id:'c42_over',label:'Цена сверх пакета (₽/ГБ)',ph:'50'},{id:'c42_use',label:'Реальный расход (ГБ)',ph:'25'},{id:'c42_unlim',label:'Безлимитный тариф (₽/мес)',ph:'900'}],f=>{const over=Math.max(0,f.c42_use-f.c42_gb);const packageTotal=f.c42_package+over*f.c42_over;return `📦 <b>Пакетный:</b> ${packageTotal.toLocaleString()} ₽/мес (сверх пакета ${over} ГБ)<br>♾ <b>Безлимит:</b> ${f.c42_unlim.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${packageTotal<f.c42_unlim?'пакетный':'безлимит'}</b>`;},['тариф','интернет','связь','мобильный']);
+        
+        // 40. Ванна или душ
+        addCalc('bath_vs_shower','Ванна или душ','home','Расход воды и стоимость принятия ванны vs душа.',[{id:'c43_bathL',label:'Литров на ванну',ph:'200'},{id:'c43_showerL',label:'Литров на душ',ph:'50'},{id:'c43_times',label:'Раз в месяц',ph:'30'},{id:'c43_tariff',label:'Тариф воды (₽/м³)',ph:'50'}],f=>{const bathMonth=f.c43_bathL*f.c43_times/1000*f.c43_tariff;const showerMonth=f.c43_showerL*f.c43_times/1000*f.c43_tariff;return `🛁 <b>Ванна:</b> ${bathMonth.toFixed(0)} ₽/мес<br>🚿 <b>Душ:</b> ${showerMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${showerMonth<bathMonth?'душ':'ванна'}</b><br>💸 <b>Экономия:</b> ${Math.abs(bathMonth-showerMonth).toFixed(0)} ₽/мес`;},['вода','ванна','душ','быт']);
+        
+        // 41. Замена масла в сервисе или самому
+        addCalc('oil_service_vs_diy','Замена масла в сервисе или самому','transport','Стоимость замены масла в сервисе vs самостоятельно.',[{id:'c44_service',label:'Замена в сервисе (₽)',ph:'3000'},{id:'c44_oil',label:'Масло и фильтр (₽)',ph:'1500'},{id:'c44_tools',label:'Инструмент (₽)',ph:'2000'},{id:'c44_life',label:'Срок инструмента (мес.)',ph:'36'}],f=>{const diy=f.c44_oil+(f.c44_life>0?f.c44_tools/f.c44_life:0);return `🔧 <b>Сервис:</b> ${f.c44_service.toLocaleString()} ₽<br>🛠 <b>Самому:</b> ${diy.toFixed(0)} ₽<br>✅ <b>Выгоднее: ${diy<f.c44_service?'самому':'сервис'}</b>`;},['машина','авто','масло','сервис','ремонт']);
+        
+        // 42. Подписка на стриминг или покупка дисков
+        addCalc('streaming_vs_discs','Подписка на стриминг или покупка дисков','tech','Стриминг vs покупка фильмов/музыки на дисках.',[{id:'c45_sub',label:'Подписка (₽/мес)',ph:'500'},{id:'c45_discs',label:'Дисков в месяц (шт)',ph:'2'},{id:'c45_discPrice',label:'Цена диска (₽)',ph:'800'}],f=>{const discsTotal=f.c45_discs*f.c45_discPrice;return `📺 <b>Подписка:</b> ${f.c45_sub.toLocaleString()} ₽/мес<br>💿 <b>Диски:</b> ${discsTotal.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${f.c45_sub<discsTotal?'подписка':'диски'}</b>`;},['подписка','стриминг','кино','музыка']);
+        
+        // 43. Накопить или взять в рассрочку
+        addCalc('save_vs_installment','Накопить или взять в рассрочку','finance','Накопление vs беспроцентная рассрочка с учётом дохода.',[{id:'c46_price',label:'Стоимость (₽)',ph:'60000'},{id:'c46_months',label:'Срок рассрочки (мес.)',ph:'12'}],f=>{const monthly=f.c46_price/(f.c46_months||1);const inc=getIncome();const saveMonths=inc>0?Math.ceil(f.c46_price/(inc*0.25)):'—';return `💳 <b>Рассрочка:</b> ${monthly.toFixed(0)} ₽/мес${inc>0?` (<b>${((monthly/inc)*100).toFixed(1)}%</b> дохода)`:''}<br>🐷 <b>Копить (25% дохода):</b> ${saveMonths} мес.<br>✅ <b>Выгоднее: ${inc>0&&saveMonths<=f.c46_months?'копить':'рассрочка'}</b>`;},['копить','рассрочка','накопления']);
+        
+        // 44. Рефинансировка или старая ставка
+        addCalc('refinance_vs_old','Рефинансировка или старая ставка','finance','Переплата по старому кредиту vs рефинансирование.',[{id:'c47_balance',label:'Остаток долга (₽)',ph:'500000'},{id:'c47_oldRate',label:'Старая ставка (%)',ph:'22'},{id:'c47_newRate',label:'Новая ставка (%)',ph:'15'},{id:'c47_months',label:'Остаток срока (мес.)',ph:'24'}],f=>{const oldM=f.c47_balance*(f.c47_oldRate/100/12)/(1-Math.pow(1+f.c47_oldRate/100/12,-f.c47_months));const newM=f.c47_balance*(f.c47_newRate/100/12)/(1-Math.pow(1+f.c47_newRate/100/12,-f.c47_months));const oldTotal=oldM*f.c47_months;const newTotal=newM*f.c47_months;return `🏦 <b>Старая ставка:</b> ${oldM.toFixed(0)} ₽/мес, всего ${oldTotal.toFixed(0)} ₽<br>🏦 <b>Новая ставка:</b> ${newM.toFixed(0)} ₽/мес, всего ${newTotal.toFixed(0)} ₽<br>✅ <b>Выгода рефинансирования:</b> ${(oldTotal-newTotal).toFixed(0)} ₽`;},['кредит','банк','рефинансирование']);
+        
+        // 45. Ремонт телефона или покупка нового
+        addCalc('repair_vs_new_phone','Ремонт телефона или покупка нового','tech','Ремонт текущего телефона vs покупка нового.',[{id:'c48_repair',label:'Стоимость ремонта (₽)',ph:'5000'},{id:'c48_new',label:'Цена нового (₽)',ph:'30000'},{id:'c48_life',label:'Срок нового (мес.)',ph:'36'}],f=>{const newM=f.c48_life>0?f.c48_new/f.c48_life:0;return `🔧 <b>Ремонт:</b> ${f.c48_repair.toLocaleString()} ₽<br>📱 <b>Новый:</b> ${newM.toFixed(0)} ₽/мес (${f.c48_new.toLocaleString()} ₽)<br>✅ <b>Выгоднее: ${f.c48_repair<newM?'ремонт':'новый'}</b>`;},['телефон','ремонт','техника']);
+        
+        // 46. Тариф на воду со счётчиком или без
+        addCalc('water_meter_vs_no','Тариф на воду со счётчиком или без','home','Оплата воды по счётчику или по нормативу.',[{id:'c49_usage',label:'Реальный расход (м³/мес)',ph:'5'},{id:'c49_tariff',label:'Тариф (₽/м³)',ph:'50'},{id:'c49_norm',label:'Норматив (м³/мес)',ph:'8'}],f=>{const meter=f.c49_usage*f.c49_tariff;const noMeter=f.c49_norm*f.c49_tariff;return `📊 <b>Со счётчиком:</b> ${meter.toFixed(0)} ₽/мес<br>📋 <b>Без счётчика:</b> ${noMeter.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${meter<noMeter?'счётчик':'без счётчика'}</b><br>💸 <b>Экономия:</b> ${Math.abs(noMeter-meter).toFixed(0)} ₽/мес`;},['вода','счетчик','быт']);
+        
+        // 47. Своя лодка или аренда
+        addCalc('own_boat_vs_rent','Своя лодка или аренда','home','Покупка лодки vs аренда.',[{id:'c50_boat',label:'Цена лодки (₽)',ph:'200000'},{id:'c50_life',label:'Срок службы (лет)',ph:'10'},{id:'c50_service',label:'Обслуживание (₽/год)',ph:'10000'},{id:'c50_rent',label:'Аренда (₽/год)',ph:'30000'}],f=>{const own=f.c50_life>0?(f.c50_boat/f.c50_life)+f.c50_service:f.c50_service;return `🚤 <b>Своя лодка:</b> ${own.toFixed(0)} ₽/год<br>🛶 <b>Аренда:</b> ${f.c50_rent.toLocaleString()} ₽/год<br>✅ <b>Выгоднее: ${own<f.c50_rent?'своя лодка':'аренда'}</b>`;},['лодка','аренда','транспорт']);
+        
+        // 48. Своя камера или аренда
+        addCalc('own_camera_vs_rent','Своя камера или аренда','tech','Покупка камеры vs аренда.',[{id:'c51_camera',label:'Цена камеры (₽)',ph:'50000'},{id:'c51_life',label:'Срок службы (мес.)',ph:'48'},{id:'c51_rent',label:'Аренда (₽/мес)',ph:'2000'}],f=>{const own=f.c51_life>0?f.c51_camera/f.c51_life:0;return `📷 <b>Своя камера:</b> ${own.toFixed(0)} ₽/мес<br>📸 <b>Аренда:</b> ${f.c51_rent.toLocaleString()} ₽/мес<br>✅ <b>Выгоднее: ${own<f.c51_rent?'своя':'аренда'}</b>`;},['камера','техника','аренда']);
+        
+        // 49. Ремонт или новая вещь
+        addCalc('repair_vs_new_thing','Ремонт или новая вещь','home','Ремонт старой вещи vs покупка новой.',[{id:'c52_repair',label:'Ремонт (₽)',ph:'3000'},{id:'c52_new',label:'Новая вещь (₽)',ph:'15000'},{id:'c52_life',label:'Срок новой (мес.)',ph:'36'}],f=>{const newM=f.c52_life>0?f.c52_new/f.c52_life:0;return `🔧 <b>Ремонт:</b> ${f.c52_repair.toLocaleString()} ₽<br>🆕 <b>Новая:</b> ${newM.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${f.c52_repair<newM?'ремонт':'новая'}</b>`;},['ремонт','вещи','быт']);
+        
+        // 50. Готовка самому или замороженные продукты
+        addCalc('cooking_vs_frozen','Готовка самому или замороженные продукты','food home','Своя готовка vs полуфабрикаты.',[{id:'c53_home',label:'Своя готовка (₽/нед)',ph:'3000'},{id:'c53_frozen',label:'Полуфабрикаты (₽/нед)',ph:'4500'}],f=>{const homeMonth=f.c53_home*4.33;const frozenMonth=f.c53_frozen*4.33;return `🍳 <b>Своя готовка:</b> ${homeMonth.toFixed(0)} ₽/мес<br>🧊 <b>Полуфабрикаты:</b> ${frozenMonth.toFixed(0)} ₽/мес<br>✅ <b>Выгоднее: ${homeMonth<frozenMonth?'своя готовка':'полуфабрикаты'}</b>`;},['еда','готовка','полуфабрикаты']);
+        
+        // 51. Своя дача или отель/аренда
+        addCalc('dacha_vs_hotel','Своя дача или отель/аренда','home','Своя дача vs аренда дома/отеля.',[{id:'c54_dacha',label:'Цена дачи (₽)',ph:'1000000'},{id:'c54_life',label:'Срок службы (лет)',ph:'30'},{id:'c54_service',label:'Обслуживание (₽/год)',ph:'30000'},{id:'c54_hotel',label:'Отель/аренда (₽/год)',ph:'60000'}],f=>{const own=f.c54_life>0?(f.c54_dacha/f.c54_life)+f.c54_service:f.c54_service;return `🏡 <b>Своя дача:</b> ${own.toFixed(0)} ₽/год<br>🏨 <b>Отель/аренда:</b> ${f.c54_hotel.toLocaleString()} ₽/год<br>✅ <b>Выгоднее: ${own<f.c54_hotel?'своя дача':'отель/аренда'}</b>`;},['дача','дом','отпуск','аренда']);
+
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            if (!grid) return;
+            grid.innerHTML = CALCS.map(c => {
+                if (c.type === 'buy_vs_rent') {
+                    return `<div class="topic-card switchable-card" id="card-buy" data-cat="${c.cat}" onclick="openCalc('${c.type}')"><span class="badge-ready">Работает</span> <span id="buy-card-title">${c.title}</span><button class="switch-btn" onclick="toggleMortgageMode(event)" title="Режим Ипотеки">+</button></div>`;
+                }
+                return `<div class="topic-card" data-cat="${c.cat}" onclick="openCalc('${c.type}')"><span class="badge-ready">Работает</span> ${c.title}</div>`;
+            }).join('');
+            if (typeof filterCards === 'function') filterCards();
+        }
+
+
+        function toggleMortgageMode(event) {
+            event.stopPropagation();
+            const card = document.getElementById('card-buy');
+            const titleSpan = document.getElementById('buy-card-title');
+            isMortgageMode = !isMortgageMode;
+            
+            // Принудительно закрываем модалку, чтобы при клике на карточку открылись новые поля
+            closeModal();
+
+
+            if (isMortgageMode) {
+                card.classList.add('mortgage-mode');
+                titleSpan.textContent = 'Купить жилье или ипотека';
+                card.setAttribute('onclick', "openCalc('buy_vs_mortgage')");
+            } else {
+                card.classList.remove('mortgage-mode');
+                titleSpan.textContent = 'Купить жилье или взять в аренду';
+                card.setAttribute('onclick', "openCalc('buy_vs_rent')");
+            }
+        }
+
+
+        function openCalc(type) {
+            const calc = CALCS.find(c => c.type === type);
+            if (!calc) return;
+            const modal = document.getElementById('calcModal');
+            document.getElementById('modalTitle').textContent = calc.title;
+            document.getElementById('modalDesc').textContent = calc.desc;
+            const body = document.getElementById('modalBody');
+            body.innerHTML = calc.fields.map(f => `
+                <div class="form-group">
+                    <label>${f.label}:</label>
+                    <input type="number" id="${f.id}" placeholder="${f.ph}" ${f.value ? `value="${f.value}"` : ''} oninput="runCalc('${calc.type}')">
+                </div>
+            `).join('') + `<div class="calc-result" id="calcRes">Заполните поля выше...</div>`;
+            modal.dataset.activeCalc = type;
+            modal.classList.add('open');
+        }
+
+
+        function runCalc(type) {
+            const calc = CALCS.find(c => c.type === type);
+            if (!calc) return;
+            const f = {};
+            calc.fields.forEach(field => {
+                const el = document.getElementById(field.id);
+                f[field.id] = el ? (parseFloat(el.value) || 0) : 0;
+            });
+            const res = document.getElementById('calcRes');
+            if (res) res.innerHTML = calc.calc(f);
+        }
+        function triggerCalculation(type) { runCalc(type); }
+        function closeModal() { document.getElementById('calcModal').classList.remove('open'); }
+        function closeModalOutside(e) { if (e.target.id === 'calcModal') closeModal(); }
+
+
+        window.addEventListener('load', () => {
+            loadProfile();
+            renderBooks();
+            renderCards();
+        });
+    </script>
 </body>
 </html>
